@@ -118,6 +118,44 @@ def e(s):
     return html.escape(str(s), quote=True)
 
 
+_sums = {}
+
+
+def sums_dialog(rel, asset):
+    """Register the release's SHA256SUMS.txt for a dialog; return its id."""
+    url = asset["browser_download_url"]
+    if url not in _sums:
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "sbc-uefi-site"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                text = r.read(65536).decode("utf-8", "replace")
+        except Exception as ex:  # render the plain link instead
+            print("warning: %s: %s" % (url, ex), file=sys.stderr)
+            return None
+        _sums[url] = ("sums-%d" % len(_sums), rel, text)
+    return _sums[url][0]
+
+
+def render_dialogs():
+    out = []
+    for url, (did, rel, text) in _sums.items():
+        repo = rel["html_url"].split("/")[4]
+        out.append(
+            '<div class="pf-v6-c-backdrop dialog-backdrop" id="%s" hidden><div class="pf-v6-l-bullseye">'
+            '<div class="pf-v6-c-modal-box pf-m-md" role="dialog" aria-modal="true" aria-labelledby="%s-title">'
+            '<div class="pf-v6-c-modal-box__close"><button class="pf-v6-c-button pf-m-plain" type="button" data-dialog-close aria-label="Close">'
+            '<span class="pf-v6-c-button__icon"><svg class="pf-v6-svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" role="img" width="1em" height="1em"><path d="M17.8 16.2 11.59 10l6.21-6.21c.42-.46.39-1.17-.07-1.59-.43-.4-1.09-.4-1.52 0l-6.2 6.2-6.22-6.19c-.44-.44-1.15-.44-1.59 0-.44.44-.44 1.15 0 1.59l6.2 6.21-6.2 6.2c-.42.46-.39 1.17.07 1.59.43.4 1.09.4 1.52 0L10 11.59l6.2 6.2c.44.44 1.15.44 1.59 0 .44-.45.44-1.16 0-1.6Z"/></svg></span></button></div>'
+            '<header class="pf-v6-c-modal-box__header"><h1 class="pf-v6-c-modal-box__title" id="%s-title">Checksums</h1>'
+            '<div class="pf-v6-c-modal-box__description">SHA-256 of every file in %s %s. Compare with <code>sha256sum</code> after downloading.</div></header>'
+            '<div class="pf-v6-c-modal-box__body"><pre class="sums" tabindex="0">%s</pre></div>'
+            '<footer class="pf-v6-c-modal-box__footer">'
+            '<a class="pf-v6-c-button pf-m-primary" href="%s"><span class="pf-v6-c-button__text">Download SHA256SUMS.txt</span></a>'
+            '<button class="pf-v6-c-button pf-m-link" type="button" data-copy><span class="pf-v6-c-button__text">Copy</span></button>'
+            '</footer></div></div></div>' % (
+                did, did, did, e(repo), e(rel["tag_name"]), e(text.rstrip()), e(url)))
+    return "\n".join(out)
+
+
 def board_row(b):
     rel, found = pick_release(b)
     repo_url = "https://github.com/" + b["repo"]
@@ -138,7 +176,12 @@ def board_row(b):
             for storage, a in found)
         sums = [a for a in rel.get("assets", []) if a["name"] == "SHA256SUMS.txt"]
         if sums:
-            links += '<li><a href="%s">Checksums</a></li>' % e(sums[0]["browser_download_url"])
+            did = sums_dialog(rel, sums[0])
+            if did:
+                links += ('<li><button class="pf-v6-c-button pf-m-link pf-m-inline" type="button" '
+                          'data-dialog-open="%s"><span class="pf-v6-c-button__text">Checksums</span></button></li>' % did)
+            else:
+                links += '<li><a href="%s">Checksums</a></li>' % e(sums[0]["browser_download_url"])
         downloads = '<ul class="downloads">%s</ul>' % links
     else:
         version = '<span class="subtle">None yet</span>'
@@ -196,6 +239,8 @@ def render(groups, boards, now):
         links.append(jump_link(anchor, text))
     return (tpl.replace("{{boards}}", "\n".join(cards))
                .replace("{{jumplinks}}", "\n".join(links))
+               .replace("{{dialogs}}", render_dialogs())
+               .replace("{{year}}", now.strftime("%Y"))
                .replace("{{generated}}", now.strftime("%Y-%m-%d %H:%M UTC")))
 
 
@@ -212,12 +257,14 @@ def main():
     # or the CDN never pairs new markup with an old stylesheet.
     for name, src in (("patternfly/patternfly-site.css", os.path.join(ROOT, "assets", "patternfly", "patternfly-site.css")),
                       ("site.css", os.path.join(ROOT, "scripts", "site.css")),
-                      ("site.js", os.path.join(ROOT, "scripts", "site.js"))):
+                      ("site.js", os.path.join(ROOT, "scripts", "site.js")),
+                      ("avatar.png", os.path.join(ROOT, "assets", "avatar.png"))):
         with open(src, "rb") as f:
             v = hashlib.sha256(f.read()).hexdigest()[:8]
         page = page.replace('"%s"' % name, '"%s?v=%s"' % (name, v))
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
+    shutil.copyfile(os.path.join(ROOT, "assets", "avatar.png"), os.path.join(out, "avatar.png"))
     for name in ("site.css", "site.js"):
         shutil.copyfile(os.path.join(ROOT, "scripts", name), os.path.join(out, name))
     open(os.path.join(out, ".nojekyll"), "w").close()

@@ -205,20 +205,84 @@ html.pf-v6-theme-dark .theme-toggle .icon-moon { display: none; }
 .cards { display: grid; gap: var(--pf-t--global--spacer--md); }
 .pf-v6-c-card { scroll-margin-top: var(--pf-t--global--spacer--md); }
 
-/* ---- footer: one line on the secondary surface ---- */
-.foot-legal {
+/* ---- footer: the one gahingwoo.com uses ----
+   Four columns: three of links and one that says who this is, which is the
+   arrangement the church site uses and the one a reader arriving at the bottom
+   of a long page expects. The legal line sits under a rule beneath it. */
+/* The footer is its own region on the secondary surface rather than more
+   content on the sheet, which is how redhat.com and the PatternFly demos end a
+   page: the change of ground does the separating, so no rule is needed above
+   it. It sits outside the content section, so it also runs the full width
+   instead of stopping where the right-hand rail begins. */
+.site-footer, .foot-legal {
   background: var(--pf-t--global--background--color--secondary--default);
   font-size: var(--pf-t--global--font--size--body--sm);
   color: var(--pf-t--global--text--color--subtle);
 }
+.site-footer { padding-block-start: var(--pf-t--global--spacer--2xl); }
+.foot-legal { padding-block-start: 0; }
+.foot-title {
+  font-family: var(--pf-t--global--font--family--heading);
+  font-weight: 500;
+  color: var(--pf-t--global--text--color--regular);
+  margin: 0 0 var(--pf-t--global--spacer--sm) 0;
+}
+.site-footer nav { display: flex; flex-direction: column; gap: var(--pf-t--global--spacer--xs); }
+/* The footer does not colour its links, and a footer link is navigation rather
+   than a citation, so it carries neither the link colour nor the
+   leaves-the-site glyph that a reference in the content does. */
+.site-footer a, .foot-legal a { color: inherit; }
+.site-footer a::after, .foot-legal a::after { content: none !important; }
+.foot-brand { display: flex; align-items: center; gap: var(--pf-t--global--spacer--sm); }
+.foot-mark { width: 2rem; height: 2rem; border-radius: 50%; }
+.foot-name { font-family: var(--pf-t--global--font--family--heading); font-weight: 500; color: var(--pf-t--global--text--color--regular); }
+.foot-about { margin: var(--pf-t--global--spacer--sm) 0 var(--pf-t--global--spacer--md) 0; }
+.site-footer address { font-style: normal; line-height: 1.9; }
 .foot-legal .pf-v6-c-page__main-body {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: var(--pf-t--global--spacer--xs) var(--pf-t--global--spacer--lg);
   padding-block-start: var(--pf-t--global--spacer--md);
+}
+/* The rule belongs to the columns of links, not to the whole footer: run it
+   the full width and it draws a box around the identity block on the right,
+   which is a separate thing that happens to sit alongside. So it stops where
+   the fourth column begins. That column starts at 75% plus three quarters of
+   one gutter, so the rule ends a quarter of a gutter before it. Below lg the
+   columns stack and there is nothing to the right, so it spans the width. */
+.foot-legal .pf-v6-c-page__main-body::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 100%;
   border-block-start: 1px solid var(--pf-t--global--border--color--default);
 }
-.foot-legal a { color: inherit; }
+@media (min-width: 75rem) {
+  .foot-legal .pf-v6-c-page__main-body::before {
+    inline-size: calc(75% - 0.25 * var(--pf-t--global--spacer--md));
+  }
+}
+
+/* ---- checksums dialog ----
+   PatternFly's modal box on its backdrop. It fades in as gahingwoo.com's
+   About dialog does; site.js holds [hidden] off until the fade has run. */
+.dialog-backdrop { opacity: 0; transition: opacity var(--pf-t--global--motion--duration--fade--default, 0.2s) ease; }
+.dialog-backdrop.is-open { opacity: 1; }
+.sums {
+  margin: 0;
+  padding: var(--pf-t--global--spacer--md);
+  max-height: 50dvh;
+  overflow: auto;
+  font-family: var(--pf-t--global--font--family--mono);
+  font-size: var(--pf-t--global--font--size--body--sm);
+  line-height: 1.6;
+  background: var(--pf-t--global--background--color--secondary--default);
+  border-radius: var(--pf-t--global--border--radius--small);
+  white-space: pre;
+}
+.pf-v6-c-modal-box__description code { font-family: var(--pf-t--global--font--family--mono); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 /* A narrow window between the sidebar and the rail scrolls the table sideways

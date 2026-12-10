@@ -26,6 +26,77 @@
       });
     });
   }
+  // With no saved choice the page follows the system setting, also when it
+  // changes while the page is open.
+  var systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+  systemDark.addEventListener('change', function (e) {
+    var saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (err) {}
+    if (!saved) root.classList.toggle('pf-v6-theme-dark', e.matches);
+  });
+
+  // Dialogs (the checksums of each release). Focus moves inside, Tab stays
+  // inside, Escape and the backdrop close it, and focus goes back to the
+  // button that opened it; the page behind is inert while it is open.
+  var openDialog = null, opener = null;
+  function background(off) {
+    Array.prototype.forEach.call(document.body.children, function (el) {
+      if (el.classList.contains('dialog-backdrop') || el.tagName === 'SCRIPT') return;
+      if ('inert' in HTMLElement.prototype) el.inert = off;
+      if (off) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden');
+    });
+  }
+  function focusable(d) {
+    return Array.prototype.filter.call(d.querySelectorAll('a[href], button:not([disabled]), [tabindex="0"]'),
+      function (el) { return el.offsetParent !== null; });
+  }
+  function closeDialog() {
+    var d = openDialog;
+    if (!d) return;
+    openDialog = null;
+    d.classList.remove('is-open');
+    window.setTimeout(function () { if (!d.classList.contains('is-open')) d.hidden = true; }, 250);
+    background(false);
+    if (opener && opener.focus) opener.focus();
+    opener = null;
+  }
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-dialog-open]');
+    if (btn) {
+      var d = document.getElementById(btn.getAttribute('data-dialog-open'));
+      if (!d) return;
+      opener = btn;
+      openDialog = d;
+      d.hidden = false;
+      void d.offsetHeight;
+      d.classList.add('is-open');
+      background(true);
+      var close = d.querySelector('[data-dialog-close]');
+      if (close) close.focus();
+      return;
+    }
+    if (!openDialog) return;
+    if (e.target === openDialog || e.target.classList.contains('pf-v6-l-bullseye') || e.target.closest('[data-dialog-close]')) closeDialog();
+    var copy = e.target.closest('[data-copy]');
+    if (copy && navigator.clipboard) {
+      var text = openDialog.querySelector('.sums').textContent;
+      var label = copy.querySelector('.pf-v6-c-button__text');
+      navigator.clipboard.writeText(text).then(function () {
+        label.textContent = 'Copied';
+        window.setTimeout(function () { label.textContent = 'Copy'; }, 1500);
+      });
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!openDialog) return;
+    if (e.key === 'Escape') { closeDialog(); return; }
+    if (e.key !== 'Tab') return;
+    var items = focusable(openDialog);
+    if (!items.length) return;
+    var first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
 
   // Sidebar: open from xl, slid in by the hamburger below that.
   var sidebar = document.getElementById('site-sidebar');

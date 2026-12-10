@@ -10,7 +10,9 @@
   (function () {
     var saved = null;
     try { saved = localStorage.getItem('theme'); } catch (e) {}
-    if (saved === 'dark') document.documentElement.classList.add('pf-v6-theme-dark');
+    // A saved choice wins; otherwise follow the system setting.
+    var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (dark) document.documentElement.classList.add('pf-v6-theme-dark');
   })();
 </script>
 <link rel="stylesheet" href="patternfly/patternfly-site.css">
@@ -121,16 +123,61 @@
           </div>
         </div>
       </section>
+      <footer class="pf-v6-c-page__main-section site-footer">
+        <div class="pf-v6-c-page__main-body">
+            <div class="pf-v6-l-grid pf-m-gutter">
+              <div class="pf-v6-l-grid__item pf-m-6-col-on-sm pf-m-3-col-on-lg">
+                <p class="foot-title">This site</p>
+                <nav aria-label="This site">
+                  <a href="#rockchip">Boards</a>
+                  <a href="#installing">Installing</a>
+                  <a href="#adding-a-board">Adding a board</a>
+                  <a href="https://github.com/gahingwoo/sbc-uefi/blob/main/boards.json">boards.json</a>
+                </nav>
+              </div>
+              <div class="pf-v6-l-grid__item pf-m-6-col-on-sm pf-m-3-col-on-lg">
+                <p class="foot-title">Flashing</p>
+                <nav aria-label="Flashing">
+                  <a href="https://flash.gahingwoo.com">EDK2 Webflash</a>
+                  <a href="https://github.com/gahingwoo/maskrom-studio">Maskrom Studio</a>
+                  <a href="https://github.com/gahingwoo/edk2-extras">edk2-extras</a>
+                </nav>
+              </div>
+              <div class="pf-v6-l-grid__item pf-m-6-col-on-sm pf-m-3-col-on-lg">
+                <p class="foot-title">Elsewhere</p>
+                <nav aria-label="Elsewhere">
+                  <a href="https://gahingwoo.com">gahingwoo.com</a>
+                  <a href="https://sbc-mainline.gahingwoo.com">SBC Mainline</a>
+                  <a href="https://blog.gahingwoo.com">Blog</a>
+                  <a href="https://github.com/gahingwoo">GitHub</a>
+                </nav>
+              </div>
+              <div class="pf-v6-l-grid__item pf-m-12-col-on-sm pf-m-3-col-on-lg">
+                <span class="foot-brand">
+                  <img class="foot-mark" src="avatar.png" width="420" height="420" alt="" loading="lazy">
+                  <span class="foot-name">Ga Hing Woo (Jiaxing Hu)</span>
+                </span>
+                <p class="foot-about">Auckland, New Zealand. Firmware for Arm boards, and the
+                  parts of Linux that talk to hardware.</p>
+                <address>
+                  <a href="mailto:gahing@gahingwoo.com">gahing@gahingwoo.com</a><br>
+                  Bug reports go to the board's firmware repository.
+                </address>
+              </div>
+            </div>
+        </div>
+      </footer>
       <section class="pf-v6-c-page__main-section pf-m-no-fill foot-legal" aria-label="Site information">
         <div class="pf-v6-c-page__main-body">
+          <span>Copyright &copy; {{year}} Ga Hing Woo (Jiaxing Hu)</span>
           <span>Generated {{generated}} from GitHub releases</span>
-          <span><a href="https://github.com/gahingwoo/sbc-uefi/blob/main/boards.json">boards.json</a></span>
-          <span><a href="https://github.com/gahingwoo/sbc-uefi">Source</a></span>
+          <span><a href="https://github.com/gahingwoo/sbc-uefi">View page source</a></span>
         </div>
       </section>
     </main>
   </div>
 </div>
+{{dialogs}}
 <script src="site.js"></script>
 </body>
 </html>

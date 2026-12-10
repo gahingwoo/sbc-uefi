@@ -17,9 +17,10 @@ PKG="$TMP/package"
   cat "$PKG/patternfly-base.css"
   for c in Page/page Masthead/masthead Button/button Card/card Backdrop/backdrop Content/content \
            DescriptionList/description-list Nav/nav JumpLinks/jump-links SkipToContent/skip-to-content \
-           Table/table Table/table-grid Title/title; do
+           Table/table Table/table-grid Title/title ModalBox/modal-box; do
     cat "$PKG/components/$c.css"
   done
+  for l in Grid/grid Bullseye/bullseye; do cat "$PKG/layouts/$l.css"; done
 } > "$OUT/patternfly-site.css"
 cp "$PKG/package.json" "$OUT/package.json"
 # The fonts the page uses; base.css refers to them relative to the CSS file.
