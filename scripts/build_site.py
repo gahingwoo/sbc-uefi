@@ -6,6 +6,7 @@ or a failed API call leaves the board without links; an invalid boards.json
 fails the build.
 """
 import datetime
+import hashlib
 import html
 import json
 import os
@@ -207,6 +208,14 @@ def main():
     shutil.copytree(os.path.join(ROOT, "assets", "patternfly"), os.path.join(out, "patternfly"),
                     ignore=shutil.ignore_patterns("build.sh", "package.json"))
     page = render(groups, boards, datetime.datetime.now(datetime.timezone.utc))
+    # Cache busting: each asset link carries a hash of the file, so a browser
+    # or the CDN never pairs new markup with an old stylesheet.
+    for name, src in (("patternfly/patternfly-site.css", os.path.join(ROOT, "assets", "patternfly", "patternfly-site.css")),
+                      ("site.css", os.path.join(ROOT, "scripts", "site.css")),
+                      ("site.js", os.path.join(ROOT, "scripts", "site.js"))):
+        with open(src, "rb") as f:
+            v = hashlib.sha256(f.read()).hexdigest()[:8]
+        page = page.replace('"%s"' % name, '"%s?v=%s"' % (name, v))
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
     for name in ("site.css", "site.js"):
