@@ -258,13 +258,15 @@ def main():
     for name, src in (("patternfly/patternfly-site.css", os.path.join(ROOT, "assets", "patternfly", "patternfly-site.css")),
                       ("site.css", os.path.join(ROOT, "scripts", "site.css")),
                       ("site.js", os.path.join(ROOT, "scripts", "site.js")),
-                      ("avatar.png", os.path.join(ROOT, "assets", "avatar.png"))):
+                      ("avatar.png", os.path.join(ROOT, "assets", "avatar.png")),
+                      ("apple-touch-icon.png", os.path.join(ROOT, "assets", "apple-touch-icon.png"))):
         with open(src, "rb") as f:
             v = hashlib.sha256(f.read()).hexdigest()[:8]
         page = page.replace('"%s"' % name, '"%s?v=%s"' % (name, v))
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
-    shutil.copyfile(os.path.join(ROOT, "assets", "avatar.png"), os.path.join(out, "avatar.png"))
+    for name in ("avatar.png", "apple-touch-icon.png"):
+        shutil.copyfile(os.path.join(ROOT, "assets", name), os.path.join(out, name))
     for name in ("site.css", "site.js"):
         shutil.copyfile(os.path.join(ROOT, "scripts", name), os.path.join(out, name))
     open(os.path.join(out, ".nojekyll"), "w").close()
