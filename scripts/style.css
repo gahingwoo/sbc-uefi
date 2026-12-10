@@ -1,0 +1,56 @@
+:root {
+  --bg: #f0f0f0;
+  --card: #fff;
+  --border: #d2d2d2;
+  --text: #151515;
+  --muted: #6a6e73;
+  --link: #0066cc;
+  --head: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151515;
+    --card: #1f1f1f;
+    --border: #444548;
+    --text: #e0e0e0;
+    --muted: #a3a3a3;
+    --link: #73bcf7;
+    --head: #1b1d21;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 "Red Hat Text", "Overpass", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+a { color: var(--link); }
+a:hover { text-decoration-thickness: 2px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+.masthead { background: var(--head); border-bottom: 1px solid var(--border); padding: 20px 0; margin-bottom: 24px; }
+h1, h2 { font-weight: 400; margin: 0 0 8px; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.25rem; }
+.masthead p { margin: 0; color: var(--muted); }
+.card { background: var(--card); border: 1px solid var(--border); padding: 16px 20px; margin-bottom: 16px; }
+.card ul { margin: 0; padding-left: 20px; }
+.card p { margin: 0; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--border); }
+th { font-weight: 600; font-size: 0.85rem; }
+tbody tr:last-child td { border-bottom: 0; }
+.muted { color: var(--muted); font-size: 0.85rem; }
+ul.dl { list-style: none; padding: 0; margin: 0; }
+ul.dl li { margin-bottom: 4px; overflow-wrap: anywhere; }
+footer { color: var(--muted); font-size: 0.85rem; padding-bottom: 32px; }
+@media (max-width: 760px) {
+  thead { display: none; }
+  table, tbody, tr, td { display: block; width: 100%; }
+  tr { border-bottom: 1px solid var(--border); padding: 8px 0; }
+  tbody tr:last-child { border-bottom: 0; }
+  td { border: 0; padding: 4px 0; display: grid; grid-template-columns: 6.5em 1fr; gap: 8px; }
+  td::before { content: attr(data-label); font-weight: 600; font-size: 0.85rem; }
+  .card { padding: 12px 14px; }
+}
+.nowrap { white-space: nowrap; }

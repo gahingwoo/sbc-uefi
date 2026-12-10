@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""Render site/ from boards.json and the latest GitHub release of each repo.
+
+Python standard library only. Uses GITHUB_TOKEN when set. A missing release
+or a failed API call leaves the board without links; an invalid boards.json
+fails the build.
+"""
+import datetime
+import html
+import json
+import os
+import re
+import sys
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+API = os.environ.get("GITHUB_API_URL", "https://api.github.com")
+STATUSES = ("released", "in progress")
+
+
+def fail(msg):
+    sys.exit("boards.json: " + msg)
+
+
+def load_boards(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError) as e:
+        fail(str(e))
+    groups = data.get("groups")
+    boards = data.get("boards")
+    if not isinstance(groups, list) or not isinstance(boards, list):
+        fail("needs a 'groups' list and a 'boards' list")
+    for i, b in enumerate(boards):
+        where = "board %d (%s)" % (i, b.get("name", "?"))
+        for key in ("name", "group", "soc", "repo", "status"):
+            if not isinstance(b.get(key), str) or not b[key]:
+                fail("%s: missing '%s'" % (where, key))
+        if b["group"] not in groups:
+            fail("%s: group '%s' not in groups" % (where, b["group"]))
+        if b["status"] not in STATUSES:
+            fail("%s: status must be one of %s" % (where, ", ".join(STATUSES)))
+        if not re.fullmatch(r"[\w.-]+/[\w.-]+", b["repo"]):
+            fail("%s: repo must be owner/name" % where)
+        if not isinstance(b.get("os", []), list):
+            fail("%s: 'os' must be a list" % where)
+        assets = b.get("assets", {})
+        if not isinstance(assets, dict):
+            fail("%s: 'assets' must map storage to a regex" % where)
+        for storage, pattern in assets.items():
+            try:
+                re.compile(pattern)
+            except (re.error, TypeError) as e:
+                fail("%s: bad regex for %s: %s" % (where, storage, e))
+    return groups, boards
+
+
+def api_get(path):
+    req = urllib.request.Request(API + path, headers={
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "sbc-uefi-site",
+    })
+    token = os.environ.get("GITHUB_TOKEN")
+    if token:
+        req.add_header("Authorization", "Bearer " + token)
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.load(r)
+
+
+_cache = {}
+
+
+def releases(repo):
+    if repo not in _cache:
+        try:
+            rel = api_get("/repos/%s/releases?per_page=30" % repo)
+            _cache[repo] = [r for r in rel if not r.get("draft")]
+        except Exception as e:  # network, HTTP, JSON: render without links
+            print("warning: %s: %s" % (repo, e), file=sys.stderr)
+            _cache[repo] = None
+    return _cache[repo]
+
+
+def pick_release(board):
+    """Newest full release with an image for this board, else newest pre-release."""
+    patterns = board.get("assets", {})
+    if not patterns:
+        return None, []
+    rels = releases(board["repo"])
+    if not rels:
+        return None, []
+    for want_pre in (False, True):
+        for r in rels:
+            if bool(r.get("prerelease")) != want_pre:
+                continue
+            found = []
+            for storage, pattern in patterns.items():
+                for a in r.get("assets", []):
+                    if re.search(pattern, a["name"]):
+                        found.append((storage, a))
+            if found:
+                return r, found
+    return None, []
+
+
+def size(n):
+    for unit in ("B", "KB", "MB", "GB"):
+        if n < 1024 or unit == "GB":
+            fmt = "%d&nbsp;%s" if unit == "B" else "%.1f&nbsp;%s"
+            return fmt % (n, unit)
+        n /= 1024.0
+
+
+def e(s):
+    return html.escape(str(s), quote=True)
+
+
+def board_row(b):
+    rel, found = pick_release(b)
+    repo_url = "https://github.com/" + b["repo"]
+    if b.get("branch"):
+        repo_url += "/tree/" + b["branch"]
+    name = e(b["name"])
+    if b.get("docs"):
+        name = '<a href="%s">%s</a>' % (e(b["docs"]), name)
+    status = "Released" if b["status"] == "released" else "In progress"
+    if rel:
+        date = rel.get("published_at") or rel.get("created_at") or ""
+        version = '<a href="%s">%s</a><div class="muted">%s%s</div>' % (
+            e(rel["html_url"]), e(rel["tag_name"]), e(date[:10]),
+            ", pre-release" if rel.get("prerelease") else "")
+        links = "".join(
+            '<li><a href="%s">%s</a> <span class="muted">%s, %s</span></li>' % (
+                e(a["browser_download_url"]), e(a["name"]), e(storage), size(a["size"]))
+            for storage, a in found)
+        sums = [a for a in rel.get("assets", []) if a["name"] == "SHA256SUMS.txt"]
+        if sums:
+            links += '<li><a href="%s">SHA256SUMS.txt</a></li>' % e(sums[0]["browser_download_url"])
+        downloads = '<ul class="dl">%s</ul>' % links
+    else:
+        version = '<span class="muted">None yet</span>'
+        downloads = '<span class="muted">Not available</span>'
+    notes = '<div class="muted">%s</div>' % e(b["notes"]) if b.get("notes") else ""
+    return (
+        "<tr>"
+        '<td data-label="Board"><div>%s%s</div></td>'
+        '<td data-label="SoC"><div>%s</div></td>'
+        '<td data-label="Status" class="nowrap"><div>%s</div></td>'
+        '<td data-label="OS"><div>%s</div></td>'
+        '<td data-label="Firmware"><div><a href="%s">%s</a></div></td>'
+        '<td data-label="Latest" class="nowrap"><div>%s</div></td>'
+        '<td data-label="Download"><div>%s</div></td>'
+        "</tr>"
+    ) % (name, notes, e(b["soc"]), status, e(", ".join(b.get("os", []))),
+         e(repo_url), e(b["repo"].split("/")[1]), version, downloads)
+
+
+def render(groups, boards, now):
+    sections = []
+    for g in groups:
+        rows = [board_row(b) for b in boards if b["group"] == g]
+        if not rows:
+            continue
+        sections.append(
+            '<section class="card"><h2>%s</h2><table><thead><tr>'
+            "<th>Board</th><th>SoC</th><th>Status</th><th>OS</th>"
+            "<th>Firmware</th><th>Latest</th><th>Download</th>"
+            "</tr></thead><tbody>%s</tbody></table></section>" % (e(g), "".join(rows)))
+    with open(os.path.join(ROOT, "scripts", "template.html"), encoding="utf-8") as f:
+        tpl = f.read()
+    return (tpl.replace("{{boards}}", "\n".join(sections))
+               .replace("{{generated}}", now.strftime("%Y-%m-%d %H:%M UTC")))
+
+
+def main():
+    groups, boards = load_boards(os.path.join(ROOT, "boards.json"))
+    out = os.path.join(ROOT, "site")
+    os.makedirs(out, exist_ok=True)
+    page = render(groups, boards, datetime.datetime.now(datetime.timezone.utc))
+    with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
+        f.write(page)
+    with open(os.path.join(ROOT, "scripts", "style.css"), encoding="utf-8") as f:
+        css = f.read()
+    with open(os.path.join(out, "style.css"), "w", encoding="utf-8") as f:
+        f.write(css)
+    open(os.path.join(out, ".nojekyll"), "w").close()
+    print("wrote", os.path.join(out, "index.html"))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>UEFI firmware for single board computers</title>
+<meta name="description" content="Boards, latest releases and downloads of EDK2 UEFI firmware for single board computers.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap">
+    <h1>UEFI firmware for single board computers</h1>
+    <p>EDK2 firmware so the board boots like a PC: a setup screen, a boot menu and standard OS installers from a USB stick.</p>
+  </div>
+</header>
+<main class="wrap">
+{{boards}}
+<section class="card">
+  <h2>Installing</h2>
+  <ul>
+    <li>In a browser: <a href="https://flash.gahingwoo.com">flash.gahingwoo.com</a> writes the firmware over USB in MaskROM mode.</li>
+    <li>On the desktop: <a href="https://github.com/gahingwoo/maskrom-studio">Maskrom Studio</a> writes the firmware, installs Windows, or restores Armbian or the factory image.</li>
+    <li>By hand: each board's documentation lists the steps for its storage.</li>
+  </ul>
+</section>
+<section class="card">
+  <h2>Shared modules</h2>
+  <p><a href="https://github.com/gahingwoo/edk2-extras">edk2-extras</a> holds the parts that do not depend on the board: the on-screen keyboard, the Simplified Chinese font and touch input.</p>
+</section>
+<section class="card">
+  <h2>Adding a board</h2>
+  <p>Open an <a href="https://github.com/gahingwoo/sbc-uefi/issues">issue</a> with the board name, SoC and a link to its schematics or device tree. Boards with a device tree in mainline Linux are the easiest to support.</p>
+</section>
+</main>
+<footer class="wrap">
+  Generated {{generated}} from GitHub releases. Source: <a href="https://github.com/gahingwoo/sbc-uefi/blob/main/boards.json">boards.json</a>.
+</footer>
+</body>
+</html>

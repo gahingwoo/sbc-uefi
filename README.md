@@ -5,22 +5,23 @@ like a PC: a firmware setup screen, a boot menu, and standard OS installers
 from a USB stick.
 
 This repository is the index. The firmware itself lives in one repository
-per SoC family, listed below with each board's status and downloads.
+per SoC family.
 
-## Boards
+**Boards, latest versions and downloads: https://gahingwoo.github.io/sbc-uefi/**
 
-### Rockchip
+The site is rendered by CI from GitHub releases every day and on every push.
 
-| Board | SoC | Firmware | Status | OS | Download |
-|---|---|---|---|---|---|
-| JLCLab (LCKFB) TaishanPi 3M | RK3576 | [edk2-rk3576](https://github.com/gahingwoo/edk2-rk3576) | Released | Linux, Windows 11 | [latest release](https://github.com/gahingwoo/edk2-rk3576/releases/latest) |
-| ArmSoM CM5-IO | RK3576 | [edk2-rk3576](https://github.com/gahingwoo/edk2-rk3576) | Released | Linux, Windows 11 | [latest release](https://github.com/gahingwoo/edk2-rk3576/releases/latest) |
-| Radxa ROCK 4D | RK3576 | [edk2-rk3576](https://github.com/gahingwoo/edk2-rk3576) | Released | Linux, Windows 11 | [latest release](https://github.com/gahingwoo/edk2-rk3576/releases/latest) |
-| JLCLab (LCKFB) TaishanPi 4M | RK3588 | to be submitted to [edk2-rk3588](https://github.com/edk2-porting/edk2-rk3588) | In progress | Linux | not yet |
-| JLCLab (LCKFB) TaishanPi 1M | RK3566 | not published yet | In progress | Linux | not yet |
+## Adding or changing a board
 
-Each download link opens the latest release of that board's firmware
-repository; the image names for each board are listed there.
+Edit [boards.json](boards.json): one entry per board with its vendor group,
+SoC, firmware repository, status (`released` or `in progress`), OSes, docs
+link and one regex per storage that matches its image in the release assets.
+Preview locally with `python3 scripts/build_site.py`, then open
+`site/index.html`.
+
+To ask for a new board, open an issue with the board name, SoC and a link to
+its schematics or device tree. Boards with a device tree in mainline Linux are
+the easiest to support.
 
 ## Installing
 
@@ -34,11 +35,4 @@ repository; the image names for each board are listed there.
 
 [edk2-extras](https://github.com/gahingwoo/edk2-extras) holds the parts that
 do not depend on the board: the on-screen keyboard, the Simplified Chinese
-font and touch input. The firmware repositories will include it as a
-submodule.
-
-## Adding a board
-
-Open an issue with the board name, SoC and a link to its schematics or device
-tree. Boards with a public device tree in mainline Linux are the easiest to
-support.
+font and touch input.

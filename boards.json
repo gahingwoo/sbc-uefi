@@ -1,0 +1,82 @@
+{
+  "groups": [
+    "Rockchip",
+    "Amlogic",
+    "Allwinner"
+  ],
+  "boards": [
+    {
+      "name": "JLCLab (LCKFB) TaishanPi 3M",
+      "group": "Rockchip",
+      "soc": "RK3576",
+      "repo": "gahingwoo/edk2-rk3576",
+      "status": "released",
+      "os": [
+        "Linux",
+        "Windows 11"
+      ],
+      "docs": "https://github.com/gahingwoo/edk2-rk3576/blob/main/docs/boards/tspi3m.md",
+      "assets": {
+        "eMMC": "^TaishanPi3M-emmc-edk2-.*\\.img$",
+        "SD card": "^TaishanPi3M-sdcard-edk2-.*\\.img$"
+      }
+    },
+    {
+      "name": "ArmSoM CM5-IO",
+      "group": "Rockchip",
+      "soc": "RK3576",
+      "repo": "gahingwoo/edk2-rk3576",
+      "status": "released",
+      "os": [
+        "Linux",
+        "Windows 11"
+      ],
+      "docs": "https://github.com/gahingwoo/edk2-rk3576/blob/main/docs/boards/cm5io.md",
+      "assets": {
+        "eMMC": "^CM5IO-emmc-edk2-.*\\.img$",
+        "SD card": "^CM5IO-sdcard-edk2-.*\\.img$"
+      }
+    },
+    {
+      "name": "Radxa ROCK 4D",
+      "group": "Rockchip",
+      "soc": "RK3576",
+      "repo": "gahingwoo/edk2-rk3576",
+      "status": "released",
+      "os": [
+        "Linux",
+        "Windows 11"
+      ],
+      "docs": "https://github.com/gahingwoo/edk2-rk3576/blob/main/docs/boards/rock4d.md",
+      "assets": {
+        "SPI flash": "^ROCK4D-spi-edk2-.*\\.img$"
+      }
+    },
+    {
+      "name": "JLCLab (LCKFB) TaishanPi 4M",
+      "group": "Rockchip",
+      "soc": "RK3588",
+      "repo": "edk2-porting/edk2-rk3588",
+      "status": "in progress",
+      "os": [
+        "Linux"
+      ],
+      "notes": "Will be submitted to edk2-rk3588 upstream."
+    },
+    {
+      "name": "JLCLab (LCKFB) TaishanPi 1M",
+      "group": "Rockchip",
+      "soc": "RK3566",
+      "repo": "gahingwoo/quartz64_uefi",
+      "branch": "taishanpi-1m",
+      "status": "in progress",
+      "os": [
+        "Linux"
+      ],
+      "assets": {
+        "SD card or eMMC": "^TAISHANPI-1M_EFI\\.img\\.gz$"
+      },
+      "notes": "First release pending."
+    }
+  ]
+}
