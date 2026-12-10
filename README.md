@@ -11,16 +11,16 @@ per SoC family, listed below with each board's status and downloads.
 
 ### Rockchip
 
-| Board | SoC | Firmware | Status | OS |
-|---|---|---|---|---|
-| JLCLab (LCKFB) TaishanPi 3M | RK3576 | [edk2-rk3576](https://github.com/gahingwoo/edk2-rk3576) | Released | Linux, Windows 11 |
-| ArmSoM CM5-IO | RK3576 | [edk2-rk3576](https://github.com/gahingwoo/edk2-rk3576) | Released | Linux, Windows 11 |
-| Radxa ROCK 4D | RK3576 | [edk2-rk3576](https://github.com/gahingwoo/edk2-rk3576) | Released | Linux, Windows 11 |
-| JLCLab (LCKFB) TaishanPi 4M | RK3588 | to be submitted to [edk2-rk3588](https://github.com/edk2-porting/edk2-rk3588) | In progress | Linux |
-| JLCLab (LCKFB) TaishanPi 1M | RK3566 | not published yet | In progress | Linux |
+| Board | SoC | Firmware | Status | OS | Download |
+|---|---|---|---|---|---|
+| JLCLab (LCKFB) TaishanPi 3M | RK3576 | [edk2-rk3576](https://github.com/gahingwoo/edk2-rk3576) | Released | Linux, Windows 11 | [latest release](https://github.com/gahingwoo/edk2-rk3576/releases/latest) |
+| ArmSoM CM5-IO | RK3576 | [edk2-rk3576](https://github.com/gahingwoo/edk2-rk3576) | Released | Linux, Windows 11 | [latest release](https://github.com/gahingwoo/edk2-rk3576/releases/latest) |
+| Radxa ROCK 4D | RK3576 | [edk2-rk3576](https://github.com/gahingwoo/edk2-rk3576) | Released | Linux, Windows 11 | [latest release](https://github.com/gahingwoo/edk2-rk3576/releases/latest) |
+| JLCLab (LCKFB) TaishanPi 4M | RK3588 | to be submitted to [edk2-rk3588](https://github.com/edk2-porting/edk2-rk3588) | In progress | Linux | not yet |
+| JLCLab (LCKFB) TaishanPi 1M | RK3566 | not published yet | In progress | Linux | not yet |
 
-Downloads for released boards are on each firmware repository's
-Releases page.
+Each download link opens the latest release of that board's firmware
+repository; the image names for each board are listed there.
 
 ## Installing
 
