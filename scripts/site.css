@@ -173,6 +173,7 @@ html.pf-v6-theme-dark .theme-toggle .icon-moon { display: none; }
 .pf-v6-c-card__body { font-size: 1rem; line-height: 1.5; }
 .pf-v6-c-card__footer { font-size: 1rem; }
 .card-lede { margin: 0; color: var(--pf-t--global--text--color--regular); }
+.card-lede + .card-lede { margin-block-start: var(--pf-t--global--spacer--md); }
 
 /* Key/value rows with hairlines, as Cockpit lays out system information. */
 .kv { --pf-v6-c-description-list--RowGap: 0; --pf-v6-c-description-list--m-horizontal__term--width: minmax(0, 11rem); }
@@ -189,6 +190,63 @@ html.pf-v6-theme-dark .theme-toggle .icon-moon { display: none; }
 .pf-v6-c-page__sidebar-body { padding-block-start: var(--pf-t--global--spacer--md); }
 .pf-v6-c-nav__section-title { font-family: var(--pf-t--global--font--family--heading); }
 @media print { .pf-v6-c-page__sidebar, .page-rail { display: none !important; } }
+
+/* ---- links that leave the site ----
+   From gahingwoo.com: the external-link arrow after any link to another
+   site, and an envelope after mailto. Not in the board table, where every
+   link is a download or a release and the glyphs would be noise. */
+/* A link that leaves the site says so before it is clicked. The glyph is
+   PatternFly's external-link icon, drawn through a mask so it takes the
+   link's own colour in either theme. It also serves as the warning that the
+   accessibility guidance asks for wherever a link opens a new tab. */
+a[href^="http"]:not([href^="https://uefi.gahingwoo.com"]):not(.pf-v6-c-button)::after,
+.pf-v6-c-nav__link[href^="http"]:not([href^="https://uefi.gahingwoo.com"]) .pf-v6-c-nav__link-text::after {
+  content: "";
+  display: inline-block;
+  width: 0.72em;
+  height: 0.72em;
+  margin-inline-start: 0.3em;
+  vertical-align: -0.02em;
+  background-color: currentColor;
+  opacity: 0.75;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M30 21v7.5c0 .827-.673 1.5-1.5 1.5h-25c-.827 0-1.5-.673-1.5-1.5v-25C2 2.673 2.673 2 3.5 2H11a1 1 0 1 1 0 2H4v24h24v-7a1 1 0 1 1 2 0ZM28.5 2H18a1 1 0 1 0 0 2h8.586L13.293 17.293a.999.999 0 1 0 1.414 1.414L28 5.414V14a1 1 0 1 0 2 0V3.5c0-.827-.673-1.5-1.5-1.5Z'/%3E%3C/svg%3E") no-repeat center / contain;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M30 21v7.5c0 .827-.673 1.5-1.5 1.5h-25c-.827 0-1.5-.673-1.5-1.5v-25C2 2.673 2.673 2 3.5 2H11a1 1 0 1 1 0 2H4v24h24v-7a1 1 0 1 1 2 0ZM28.5 2H18a1 1 0 1 0 0 2h8.586L13.293 17.293a.999.999 0 1 0 1.414 1.414L28 5.414V14a1 1 0 1 0 2 0V3.5c0-.827-.673-1.5-1.5-1.5Z'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+/* A mailto link leaves the page too, but for a compose window rather than a
+   website, so it carries an envelope rather than the arrow: the same warning,
+   the truthful symbol. */
+a[href^="mailto:"]:not(.pf-v6-c-button)::after,
+.pf-v6-c-nav__link[href^="mailto:"] .pf-v6-c-nav__link-text::after {
+  content: "";
+  display: inline-block;
+  width: 0.72em;
+  height: 0.72em;
+  margin-inline-start: 0.3em;
+  vertical-align: -0.02em;
+  background-color: currentColor;
+  opacity: 0.75;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M29.5 5h-27C1.673 5 1 5.673 1 6.5v19c0 .827.673 1.5 1.5 1.5h27c.827 0 1.5-.673 1.5-1.5v-19c0-.827-.673-1.5-1.5-1.5ZM3 8.238 10.762 16 3 23.762V8.238Zm16.382 7.143h-.001v.001l-3.38 3.38-3.38-3.38v-.001h-.001L4.238 7h23.524l-8.38 8.381ZM12 17.238l3.027 3.027c.26.26.605.403.973.403s.713-.143.973-.403L20 17.238 27.762 25H4.238L12 17.238ZM21.238 16 29 8.238v15.524L21.238 16Z'/%3E%3C/svg%3E") no-repeat center / contain;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M29.5 5h-27C1.673 5 1 5.673 1 6.5v19c0 .827.673 1.5 1.5 1.5h27c.827 0 1.5-.673 1.5-1.5v-19c0-.827-.673-1.5-1.5-1.5ZM3 8.238 10.762 16 3 23.762V8.238Zm16.382 7.143h-.001v.001l-3.38 3.38-3.38-3.38v-.001h-.001L4.238 7h23.524l-8.38 8.381ZM12 17.238l3.027 3.027c.26.26.605.403.973.403s.713-.143.973-.403L20 17.238 27.762 25H4.238L12 17.238ZM21.238 16 29 8.238v15.524L21.238 16Z'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+a.pf-v6-c-nav__link[href^="mailto:"]:not(.pf-v6-c-button)::after { content: none; }
+
+/* In the sidebar the markers line up down the right edge rather than trailing
+   labels of different lengths. The label takes the row and the marker is
+   pushed to its end, which also keeps it on the same line: on the link itself
+   it would become a row of its own above the label.
+   Not on the masthead's own controls, nor in print, where the address is
+   already spelled out and the glyph would be noise. */
+.pf-v6-c-nav__link-text { display: flex; align-items: center; width: 100%; }
+.pf-v6-c-nav__link-text::after { margin-inline-start: auto !important; }
+
+/* The rest of the suppressions.
+   Not on the masthead's own controls, nor in print, where the address is
+   already spelled out and the glyph would be noise. */
+a.pf-v6-c-nav__link[href^="http"]:not(.pf-v6-c-button)::after { content: none; }
+.pf-v6-c-masthead a::after,
+.pf-v6-c-page .boards a[href]::after,
+.dialog-backdrop a[href]::after { content: none; }
+@media print { a::after { content: none !important; } }
 
 /* ---- board tables ----
    PatternFly's compact table inside the group's card. The card body pads, so
