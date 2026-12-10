@@ -234,7 +234,7 @@ def render(groups, boards, now):
                 "".join(rows)))
     with open(os.path.join(ROOT, "scripts", "template.html"), encoding="utf-8") as f:
         tpl = f.read()
-    for anchor, text in (("installing", "Installing"), ("shared-modules", "Shared modules"),
+    for anchor, text in (("docs", "Docs"), ("installing", "Installing"), ("shared-modules", "Shared modules"),
                          ("adding-a-board", "Adding a board")):
         links.append(jump_link(anchor, text))
     return (tpl.replace("{{boards}}", "\n".join(cards))

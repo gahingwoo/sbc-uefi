@@ -51,6 +51,7 @@
         <h2 class="pf-v6-c-nav__section-title" id="pages-title">Pages</h2>
         <ul class="pf-v6-c-nav__list" role="list">
           <li class="pf-v6-c-nav__item"><a href="/" class="pf-v6-c-nav__link pf-m-current" aria-current="page"><span class="pf-v6-c-nav__link-text">Boards</span></a></li>
+          <li class="pf-v6-c-nav__item"><a href="/#docs" class="pf-v6-c-nav__link"><span class="pf-v6-c-nav__link-text">Docs</span></a></li>
         </ul>
       </section>
       <section class="pf-v6-c-nav__section" aria-labelledby="tools-title">
@@ -106,6 +107,15 @@
   <p class="card-lede">This is not a list of every board that can run UEFI. It lists the boards I have ported myself, with their state and the newest image from each firmware repository. Many other boards have UEFI from other projects, such as <a href="https://github.com/edk2-porting/edk2-rk3588">edk2-rk3588</a> for RK3588 boards.</p></div>
 </div>
 {{boards}}
+<div class="pf-v6-c-card" id="docs">
+  <div class="pf-v6-c-card__title"><h2 class="pf-v6-c-card__title-text">Docs</h2></div>
+  <div class="pf-v6-c-card__body"><dl class="pf-v6-c-description-list pf-m-horizontal-on-sm kv">
+<div class="pf-v6-c-description-list__group"><dt class="pf-v6-c-description-list__term"><span class="pf-v6-c-description-list__text">RK3576 boards</span></dt><dd class="pf-v6-c-description-list__description"><div class="pf-v6-c-description-list__text"><a href="https://edk2-rk3576.gahingwoo.com/">edk2-rk3576.gahingwoo.com</a><span class="meta">TaishanPi 3M, CM5-IO and ROCK 4D: installing, settings, Windows, Linux and Armbian.</span></div></dd></div>
+<div class="pf-v6-c-description-list__group"><dt class="pf-v6-c-description-list__term"><span class="pf-v6-c-description-list__text">TaishanPi 1M</span></dt><dd class="pf-v6-c-description-list__description"><div class="pf-v6-c-description-list__text"><a href="https://github.com/gahingwoo/quartz64_uefi/releases/tag/v2.3-tspi1m.1">Release notes</a><span class="meta">What works, how to write the image, and what has not been tested.</span></div></dd></div>
+<div class="pf-v6-c-description-list__group"><dt class="pf-v6-c-description-list__term"><span class="pf-v6-c-description-list__text">EDK2 Webflash</span></dt><dd class="pf-v6-c-description-list__description"><div class="pf-v6-c-description-list__text"><a href="https://github.com/gahingwoo/edk2-webflash#readme">README</a><span class="meta">How to use it and how it works.</span></div></dd></div>
+<div class="pf-v6-c-description-list__group"><dt class="pf-v6-c-description-list__term"><span class="pf-v6-c-description-list__text">Maskrom Studio</span></dt><dd class="pf-v6-c-description-list__description"><div class="pf-v6-c-description-list__text"><a href="https://github.com/gahingwoo/maskrom-studio#readme">README</a><span class="meta">Supported boards, status and install.</span></div></dd></div>
+</dl></div>
+</div>
 <div class="pf-v6-c-card" id="installing">
   <div class="pf-v6-c-card__title"><h2 class="pf-v6-c-card__title-text">Installing</h2></div>
   <div class="pf-v6-c-card__body"><dl class="pf-v6-c-description-list pf-m-horizontal-on-sm kv">
@@ -133,6 +143,7 @@
                 <p class="foot-title">This site</p>
                 <nav aria-label="This site">
                   <a href="#rockchip">Boards</a>
+                  <a href="#docs">Docs</a>
                   <a href="#installing">Installing</a>
                   <a href="#adding-a-board">Adding a board</a>
                   <a href="https://github.com/gahingwoo/sbc-uefi/blob/main/boards.json">boards.json</a>
