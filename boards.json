@@ -69,14 +69,13 @@
       "soc": "RK3566",
       "repo": "gahingwoo/quartz64_uefi",
       "branch": "taishanpi-1m",
-      "status": "in progress",
+      "status": "released",
       "os": [
         "Linux"
       ],
       "assets": {
         "SD card or eMMC": "^TAISHANPI-1M_EFI\\.img\\.gz$"
-      },
-      "notes": "First release pending."
+      }
     }
   ]
 }
