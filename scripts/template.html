@@ -3,39 +3,51 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
 <title>UEFI firmware for single board computers</title>
 <meta name="description" content="Boards, latest releases and downloads of EDK2 UEFI firmware for single board computers.">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="patternfly/patternfly-site.css">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
-<header class="masthead">
-  <div class="wrap">
-    <h1>UEFI firmware for single board computers</h1>
-    <p>EDK2 firmware so the board boots like a PC: a setup screen, a boot menu and standard OS installers from a USB stick.</p>
-  </div>
-</header>
-<main class="wrap">
+<div class="pf-v6-c-page pf-m-no-sidebar pf-m-plain">
+<div class="pf-v6-c-page__main-container">
+<main class="pf-v6-c-page__main" tabindex="-1">
+<section class="pf-v6-c-page__main-section pf-m-limit-width pf-m-plain page-head">
+<div class="pf-v6-c-page__main-body">
+  <h1 class="pf-v6-c-title pf-m-2xl">UEFI firmware for single board computers</h1>
+  <p class="subtitle">EDK2 ports maintained by gahingwoo. Each board boots like a PC: a setup screen, a boot menu and standard OS installers from a USB stick.</p>
+</div>
+</section>
+<section class="pf-v6-c-page__main-section pf-m-limit-width pf-m-plain">
+<div class="pf-v6-c-page__main-body cards">
 {{boards}}
-<section class="card">
-  <h2>Installing</h2>
-  <ul>
-    <li>In a browser: <a href="https://flash.gahingwoo.com">flash.gahingwoo.com</a> writes the firmware over USB in MaskROM mode.</li>
-    <li>On the desktop: <a href="https://github.com/gahingwoo/maskrom-studio">Maskrom Studio</a> writes the firmware, installs Windows, or restores Armbian or the factory image.</li>
-    <li>By hand: each board's documentation lists the steps for its storage.</li>
-  </ul>
-</section>
-<section class="card">
-  <h2>Shared modules</h2>
-  <p><a href="https://github.com/gahingwoo/edk2-extras">edk2-extras</a> holds the parts that do not depend on the board: the on-screen keyboard, the Simplified Chinese font and touch input.</p>
-</section>
-<section class="card">
-  <h2>Adding a board</h2>
-  <p>Open an <a href="https://github.com/gahingwoo/sbc-uefi/issues">issue</a> with the board name, SoC and a link to its schematics or device tree. Boards with a device tree in mainline Linux are the easiest to support.</p>
+<div class="pf-v6-c-card">
+  <div class="pf-v6-c-card__title"><h2 class="pf-v6-c-card__title-text">Installing</h2></div>
+  <div class="pf-v6-c-card__body pf-v6-c-content">
+    <ul>
+      <li>In a browser: <a href="https://flash.gahingwoo.com">flash.gahingwoo.com</a> writes the firmware over USB in MaskROM mode.</li>
+      <li>On the desktop: <a href="https://github.com/gahingwoo/maskrom-studio">Maskrom Studio</a> writes the firmware, installs Windows, or restores Armbian or the factory image.</li>
+      <li>By hand: each board's documentation lists the steps for its storage.</li>
+    </ul>
+  </div>
+</div>
+<div class="pf-v6-c-card">
+  <div class="pf-v6-c-card__title"><h2 class="pf-v6-c-card__title-text">Shared modules</h2></div>
+  <div class="pf-v6-c-card__body pf-v6-c-content">
+    <p><a href="https://github.com/gahingwoo/edk2-extras">edk2-extras</a> holds the parts that do not depend on the board: the on-screen keyboard, the Simplified Chinese font and touch input.</p>
+  </div>
+</div>
+<div class="pf-v6-c-card">
+  <div class="pf-v6-c-card__title"><h2 class="pf-v6-c-card__title-text">Adding a board</h2></div>
+  <div class="pf-v6-c-card__body pf-v6-c-content">
+    <p>Open an <a href="https://github.com/gahingwoo/sbc-uefi/issues">issue</a> with the board name, SoC and a link to its schematics or device tree. Boards with a device tree in mainline Linux are the easiest to support.</p>
+  </div>
+</div>
+<p class="footer">Generated {{generated}} from GitHub releases. Source: <a href="https://github.com/gahingwoo/sbc-uefi/blob/main/boards.json">boards.json</a></p>
+</div>
 </section>
 </main>
-<footer class="wrap">
-  Generated {{generated}} from GitHub releases. Source: <a href="https://github.com/gahingwoo/sbc-uefi/blob/main/boards.json">boards.json</a>.
-</footer>
+</div>
+</div>
 </body>
 </html>

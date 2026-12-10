@@ -10,6 +10,7 @@ import html
 import json
 import os
 import re
+import shutil
 import sys
 import urllib.request
 
@@ -127,63 +128,71 @@ def board_row(b):
     status = "Released" if b["status"] == "released" else "In progress"
     if rel:
         date = rel.get("published_at") or rel.get("created_at") or ""
-        version = '<a href="%s">%s</a><div class="muted">%s%s</div>' % (
+        version = '<a href="%s">%s</a><div class="subtle">%s%s</div>' % (
             e(rel["html_url"]), e(rel["tag_name"]), e(date[:10]),
             ", pre-release" if rel.get("prerelease") else "")
         links = "".join(
-            '<li><a href="%s">%s</a> <span class="muted">%s, %s</span></li>' % (
+            '<li><a href="%s">%s</a> <span class="subtle">%s, %s</span></li>' % (
                 e(a["browser_download_url"]), e(a["name"]), e(storage), size(a["size"]))
             for storage, a in found)
         sums = [a for a in rel.get("assets", []) if a["name"] == "SHA256SUMS.txt"]
         if sums:
             links += '<li><a href="%s">SHA256SUMS.txt</a></li>' % e(sums[0]["browser_download_url"])
-        downloads = '<ul class="dl">%s</ul>' % links
+        downloads = '<ul class="downloads">%s</ul>' % links
     else:
-        version = '<span class="muted">None yet</span>'
-        downloads = '<span class="muted">Not available</span>'
-    notes = '<div class="muted">%s</div>' % e(b["notes"]) if b.get("notes") else ""
+        version = '<span class="subtle">None yet</span>'
+        downloads = '<span class="subtle">Not available</span>'
+    notes = '<div class="subtle">%s</div>' % e(b["notes"]) if b.get("notes") else ""
     return (
-        "<tr>"
-        '<td data-label="Board"><div>%s%s</div></td>'
-        '<td data-label="SoC"><div>%s</div></td>'
-        '<td data-label="Status" class="nowrap"><div>%s</div></td>'
-        '<td data-label="OS"><div>%s</div></td>'
-        '<td data-label="Firmware"><div><a href="%s">%s</a></div></td>'
-        '<td data-label="Latest" class="nowrap"><div>%s</div></td>'
-        '<td data-label="Download"><div>%s</div></td>'
+        '<tr class="pf-v6-c-table__tr">'
+        '<td class="pf-v6-c-table__td" data-label="Board">%s%s</td>'
+        '<td class="pf-v6-c-table__td nowrap" data-label="SoC">%s</td>'
+        '<td class="pf-v6-c-table__td nowrap" data-label="Status">%s</td>'
+        '<td class="pf-v6-c-table__td" data-label="OS">%s</td>'
+        '<td class="pf-v6-c-table__td" data-label="Firmware"><a href="%s">%s</a></td>'
+        '<td class="pf-v6-c-table__td nowrap" data-label="Latest">%s</td>'
+        '<td class="pf-v6-c-table__td" data-label="Download">%s</td>'
         "</tr>"
     ) % (name, notes, e(b["soc"]), status, e(", ".join(b.get("os", []))),
          e(repo_url), e(b["repo"].split("/")[1]), version, downloads)
 
 
+HEADS = ("Board", "SoC", "Status", "OS", "Firmware", "Latest", "Download")
+
+
 def render(groups, boards, now):
-    sections = []
+    cards = []
     for g in groups:
         rows = [board_row(b) for b in boards if b["group"] == g]
         if not rows:
             continue
-        sections.append(
-            '<section class="card"><h2>%s</h2><table><thead><tr>'
-            "<th>Board</th><th>SoC</th><th>Status</th><th>OS</th>"
-            "<th>Firmware</th><th>Latest</th><th>Download</th>"
-            "</tr></thead><tbody>%s</tbody></table></section>" % (e(g), "".join(rows)))
+        cards.append(
+            '<div class="pf-v6-c-card">'
+            '<div class="pf-v6-c-card__title"><h2 class="pf-v6-c-card__title-text">%s</h2></div>'
+            '<table class="pf-v6-c-table pf-m-compact pf-m-grid-md boards" role="grid" aria-label="%s boards">'
+            '<thead class="pf-v6-c-table__thead"><tr class="pf-v6-c-table__tr">%s</tr></thead>'
+            '<tbody class="pf-v6-c-table__tbody">%s</tbody></table></div>' % (
+                e(g), e(g),
+                "".join('<th class="pf-v6-c-table__th" scope="col">%s</th>' % h for h in HEADS),
+                "".join(rows)))
     with open(os.path.join(ROOT, "scripts", "template.html"), encoding="utf-8") as f:
         tpl = f.read()
-    return (tpl.replace("{{boards}}", "\n".join(sections))
+    return (tpl.replace("{{boards}}", "\n".join(cards))
                .replace("{{generated}}", now.strftime("%Y-%m-%d %H:%M UTC")))
 
 
 def main():
     groups, boards = load_boards(os.path.join(ROOT, "boards.json"))
     out = os.path.join(ROOT, "site")
-    os.makedirs(out, exist_ok=True)
+    if os.path.isdir(out):
+        shutil.rmtree(out)
+    # Vendored PatternFly CSS and fonts, built by assets/patternfly/build.sh.
+    shutil.copytree(os.path.join(ROOT, "assets", "patternfly"), os.path.join(out, "patternfly"),
+                    ignore=shutil.ignore_patterns("build.sh", "package.json"))
     page = render(groups, boards, datetime.datetime.now(datetime.timezone.utc))
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
-    with open(os.path.join(ROOT, "scripts", "style.css"), encoding="utf-8") as f:
-        css = f.read()
-    with open(os.path.join(out, "style.css"), "w", encoding="utf-8") as f:
-        f.write(css)
+    shutil.copyfile(os.path.join(ROOT, "scripts", "site.css"), os.path.join(out, "site.css"))
     open(os.path.join(out, ".nojekyll"), "w").close()
     print("wrote", os.path.join(out, "index.html"))
 

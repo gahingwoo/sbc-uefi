@@ -7,7 +7,7 @@ from a USB stick.
 This repository is the index. The firmware itself lives in one repository
 per SoC family.
 
-**Boards, latest versions and downloads: https://gahingwoo.github.io/sbc-uefi/**
+**Boards, latest versions and downloads: https://uefi.gahingwoo.com/**
 
 The site is rendered by CI from GitHub releases every day and on every push.
 
@@ -18,6 +18,11 @@ SoC, firmware repository, status (`released` or `in progress`), OSes, docs
 link and one regex per storage that matches its image in the release assets.
 Preview locally with `python3 scripts/build_site.py`, then open
 `site/index.html`.
+
+The page uses PatternFly 6. Only the components it uses are vendored, in
+`assets/patternfly/patternfly-site.css`, built by `sh assets/patternfly/build.sh`
+(pinned version inside; the output is committed and never edited by hand).
+Page rules on top of it are in `scripts/site.css`.
 
 To ask for a new board, open an issue with the board name, SoC and a link to
 its schematics or device tree. Boards with a device tree in mainline Linux are
