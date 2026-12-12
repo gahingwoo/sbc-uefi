@@ -68,9 +68,10 @@
       "group": "Rockchip",
       "soc": "RK3566",
       "repo": "gahingwoo/quartz64_uefi",
-      "branch": "taishanpi-1m",
+      "branch": "tspi1m-v2",
       "status": "released",
       "os": [
+        "Windows 11",
         "Linux"
       ],
       "assets": {
