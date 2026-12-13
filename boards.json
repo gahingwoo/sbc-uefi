@@ -71,8 +71,8 @@
       "branch": "tspi1m-v2",
       "status": "released",
       "os": [
-        "Windows 11",
-        "Linux"
+        "Linux",
+        "Windows 11"
       ],
       "assets": {
         "SD card or eMMC": "^TAISHANPI-1M_EFI\\.img\\.gz$"
