@@ -1,0 +1,26 @@
+name: Check
+
+# The site from made-up releases on every push. Daily, whether each released
+# board still has its download: a renamed file leaves "Not available" on the
+# page and nothing fails.
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "37 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -v
+      - name: Every released board has its download
+        run: python3 tests/test_site.py --live
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
