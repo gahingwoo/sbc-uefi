@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 3 * * *"
+    - cron: "17 */3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -22,7 +22,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Render site
-        run: python3 scripts/build_site.py
+        # --strict: GitHub does not answer: fail and leave the page as it is.
+        run: python3 scripts/build_site.py --strict || { sleep 60; python3 scripts/build_site.py --strict; }
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/upload-pages-artifact@v3
@@ -37,3 +38,14 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+  # GitHub stops the schedule of a repository after 60 days without a commit;
+  # enabling the workflow again starts the count anew.
+  keep-schedule:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -28,8 +28,8 @@ def release(tag, *names, pre=False):
 
 
 def missing_downloads():
-    """The boards marked "released" that would show "Not available"."""
-    return [b["name"] for b in BOARDS if b["status"] == "released" and not site.pick_release(b)[0]]
+    """The boards with files to look for ("assets") or marked "released" that would show "Not available"."""
+    return [b["name"] for b in BOARDS if (b["status"] == "released" or b.get("assets")) and not site.pick_release(b)[0]]
 
 
 class Pick(unittest.TestCase):
@@ -53,6 +53,14 @@ class Pick(unittest.TestCase):
         self.assertEqual(self.pick(release("1.1", "OTHER-emmc-1.1.img"), release("1.0", "B-emmc-1.0.img", "B-sd-1.0.img")),
                          ("1.0", [("eMMC", "B-emmc-1.0.img"), ("SD card", "B-sd-1.0.img")]))
 
+    def test_status(self):
+        """The release says it: a pre-release is in progress, a full one released, whatever boards.json has."""
+        for pre, status in ((True, "In progress"), (False, "Released")):
+            for wrong in site.STATUSES:
+                site._cache["o/r"] = [release("1.0", "B-emmc-1.0.img", pre=pre)]
+                row = site.board_row(dict(self.board, name="B", soc="S", status=wrong))
+                self.assertIn('data-label="Status">' + status, row)
+
     def test_failed_request(self):
         """GitHub not answering leaves the board without links and does not stop the site."""
         site._cache["o/r"] = None
@@ -63,7 +71,7 @@ class Site(unittest.TestCase):
     def setUp(self):
         for b in BOARDS:
             # A name the pattern of boards.json takes.
-            names = [re.sub(r"\\(.)", r"\1", p.strip("^$").replace(".*", "1.0")) for p in b.get("assets", {}).values()]
+            names = [re.sub(r"\\(.)", r"\1", p.strip("^$").replace(".*", "1.0").replace("[0-9]+", "1")) for p in b.get("assets", {}).values()]
             site._cache.setdefault(b["repo"], [release("1.0")])[0]["assets"] += release("1.0", *names)["assets"]
         self.page = site.render(GROUPS, BOARDS, NOW)
 
@@ -99,7 +107,7 @@ if __name__ == "__main__":
     if "--live" in sys.argv:
         gone = missing_downloads()
         for name in gone:
-            print('::error::%s is marked "released" in boards.json, but no release has a file its "assets" take: the site says "Not available"' % name)
-        print("%d boards looked up, %d without a download" % (sum(b["status"] == "released" for b in BOARDS), len(gone)))
+            print('::error::%s has no release with a file that its "assets" in boards.json take: the site says "Not available"' % name)
+        print("%d boards looked up, %d without a download" % (len(BOARDS), len(gone)))
         sys.exit(1 if gone or None in site._cache.values() else 0)
     unittest.main()

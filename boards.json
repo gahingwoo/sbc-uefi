@@ -60,7 +60,7 @@
       "status": "in progress",
       "os": [
         "Linux",
-        "Windows 11 (in progress)"
+        "Windows 11"
       ],
       "assets": {
         "eMMC": "^tspi-4m_UEFI_Release_.*tspi4m\\.[0-9]+\\.img$",

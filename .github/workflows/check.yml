@@ -24,3 +24,14 @@ jobs:
         run: python3 tests/test_site.py --live
         env:
           GITHUB_TOKEN: ${{ github.token }}
+  # GitHub stops the schedule of a repository after 60 days without a commit;
+  # enabling the workflow again starts the count anew.
+  keep-schedule:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -164,7 +164,10 @@ def board_row(b):
     name = e(b["name"])
     if b.get("docs"):
         name = '<a href="%s">%s</a>' % (e(b["docs"]), name)
-    status = "Released" if b["status"] == "released" else "In progress"
+    # From the release itself, so that nothing has to be changed by hand when
+    # a board gets its first full one; boards.json only when there is none.
+    done = not rel.get("prerelease") if rel else b["status"] == "released"
+    status = "Released" if done else "In progress"
     if rel:
         date = rel.get("published_at") or rel.get("created_at") or ""
         version = '<a href="%s">%s</a><div class="subtle">%s%s</div>' % (
@@ -253,6 +256,8 @@ def main():
     shutil.copytree(os.path.join(ROOT, "assets", "patternfly"), os.path.join(out, "patternfly"),
                     ignore=shutil.ignore_patterns("build.sh", "package.json"))
     page = render(groups, boards, datetime.datetime.now(datetime.timezone.utc))
+    if "--strict" in sys.argv and None in _cache.values():
+        sys.exit("error: no answer from GitHub for %s" % ", ".join(r for r, v in _cache.items() if v is None))
     # Cache busting: each asset link carries a hash of the file, so a browser
     # or the CDN never pairs new markup with an old stylesheet.
     for name, src in (("patternfly/patternfly-site.css", os.path.join(ROOT, "assets", "patternfly", "patternfly-site.css")),
