@@ -169,7 +169,7 @@ def board_row(b):
         date = rel.get("published_at") or rel.get("created_at") or ""
         version = '<a href="%s">%s</a><div class="subtle">%s%s</div>' % (
             e(rel["html_url"]), e(rel["tag_name"]), e(date[:10]),
-            ", pre-release" if rel.get("prerelease") else "")
+            '</div><div class="subtle">pre-release' if rel.get("prerelease") else "")
         links = "".join(
             '<li><a href="%s" title="%s">%s image</a> <span class="subtle">%s</span></li>' % (
                 e(a["browser_download_url"]), e(a["name"]), e(storage), size(a["size"]))

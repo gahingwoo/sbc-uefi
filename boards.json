@@ -56,12 +56,16 @@
       "name": "JLCLab (LCKFB) TaishanPi 4M",
       "group": "Rockchip",
       "soc": "RK3588",
-      "repo": "edk2-porting/edk2-rk3588",
+      "repo": "gahingwoo/edk2-rk3588",
       "status": "in progress",
       "os": [
-        "Linux"
+        "Linux",
+        "Windows 11 (in progress)"
       ],
-      "notes": "Will be submitted to edk2-rk3588 upstream."
+      "assets": {
+        "eMMC": "^tspi-4m_UEFI_Release_.*tspi4m\\.[0-9]+\\.img$",
+        "eMMC update": "^tspi-4m_UEFI_Release_.*-from-lba34\\.img$"
+      }
     },
     {
       "name": "JLCLab (LCKFB) TaishanPi 1M",
@@ -74,6 +78,7 @@
         "Linux",
         "Windows 11"
       ],
+      "docs": "https://github.com/gahingwoo/quartz64_uefi/blob/tspi1m-v2/docs/taishanpi-1m.md",
       "assets": {
         "SD card or eMMC": "^TAISHANPI-1M_EFI\\.img\\.gz$"
       }
