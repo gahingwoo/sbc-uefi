@@ -292,6 +292,8 @@ a.pf-v6-c-nav__link[href^="http"]:not(.pf-v6-c-button)::after { content: none; }
 .site-footer a, .foot-legal a { color: inherit; }
 .site-footer a::after, .foot-legal a::after { content: none !important; }
 .foot-brand { display: flex; align-items: center; gap: var(--pf-t--global--spacer--sm); }
+a.foot-brand { text-decoration: none; }
+a.foot-brand:hover .foot-name { color: var(--pf-t--global--text--color--link--hover); }
 .foot-mark { width: 2rem; height: 2rem; border-radius: 50%; }
 .foot-name { font-family: var(--pf-t--global--font--family--heading); font-weight: 500; color: var(--pf-t--global--text--color--regular); }
 .foot-about { margin: var(--pf-t--global--spacer--sm) 0 var(--pf-t--global--spacer--md) 0; }
