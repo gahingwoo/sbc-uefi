@@ -10,13 +10,13 @@ per SoC family.
 **Boards, latest versions and downloads: https://uefi.gahingwoo.com/**
 
 The site is rendered by CI from GitHub releases every three hours and on every
-push. Version, date, downloads, checksums and "Released" or "In progress" (a
-pre-release only) come from the release; a new one needs no change here.
+push. Version, date, downloads, checksums and "Released" or "Pre-release"
+come from the release; a new one needs no change here.
 
 ## Adding or changing a board
 
 Edit [boards.json](boards.json): one entry per board with its vendor group,
-SoC, firmware repository, status (`released` or `in progress`, shown only while
+SoC, firmware repository, status (`released` or `pre-release`, shown only while
 there is no release), OSes, docs
 link and one regex per storage that matches its image in the release assets.
 Preview locally with `python3 scripts/build_site.py`, then open

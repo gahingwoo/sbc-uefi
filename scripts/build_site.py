@@ -17,7 +17,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = os.environ.get("GITHUB_API_URL", "https://api.github.com")
-STATUSES = ("released", "in progress")
+STATUSES = ("released", "pre-release")
 
 
 def fail(msg):
@@ -167,7 +167,7 @@ def board_row(b):
     # From the release itself, so that nothing has to be changed by hand when
     # a board gets its first full one; boards.json only when there is none.
     done = not rel.get("prerelease") if rel else b["status"] == "released"
-    status = "Released" if done else "In progress"
+    status = "Released" if done else "Pre-release"
     if rel:
         date = rel.get("published_at") or rel.get("created_at") or ""
         version = '<a href="%s">%s</a><div class="subtle">%s%s</div>' % (

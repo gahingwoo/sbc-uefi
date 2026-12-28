@@ -57,7 +57,7 @@
       "group": "Rockchip",
       "soc": "RK3588",
       "repo": "gahingwoo/edk2-rk3588",
-      "status": "in progress",
+      "status": "released",
       "os": [
         "Linux",
         "Windows 11"

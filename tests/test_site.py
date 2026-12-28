@@ -54,8 +54,8 @@ class Pick(unittest.TestCase):
                          ("1.0", [("eMMC", "B-emmc-1.0.img"), ("SD card", "B-sd-1.0.img")]))
 
     def test_status(self):
-        """The release says it: a pre-release is in progress, a full one released, whatever boards.json has."""
-        for pre, status in ((True, "In progress"), (False, "Released")):
+        """The release says it: a pre-release or a full one, whatever boards.json has."""
+        for pre, status in ((True, "Pre-release"), (False, "Released")):
             for wrong in site.STATUSES:
                 site._cache["o/r"] = [release("1.0", "B-emmc-1.0.img", pre=pre)]
                 row = site.board_row(dict(self.board, name="B", soc="S", status=wrong))
