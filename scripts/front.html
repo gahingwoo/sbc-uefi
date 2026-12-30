@@ -1,0 +1,42 @@
+          <div class="page-head">
+            <h1 class="page-title" id="page-title">UEFI firmware <span class="subtitle">for single board computers, maintained by gahingwoo</span></h1>
+            <a class="pf-v6-c-button pf-m-secondary" href="https://flash.gahingwoo.com"><span class="pf-v6-c-button__text">Flash in a browser</span></a>
+          </div>
+          <div class="cards">
+<div class="pf-v6-c-card" id="about">
+  <div class="pf-v6-c-card__title"><h2 class="pf-v6-c-card__title-text">About</h2></div>
+  <div class="pf-v6-c-card__body"><p class="card-lede">EDK2 UEFI ports for Arm boards, written and maintained by <a href="https://gahingwoo.com">Ga Hing Woo (Jiaxing Hu)</a>. Each board boots like a PC: a setup screen, a boot menu, and standard OS installers from a USB stick.</p>
+  <p class="card-lede">This is not a list of every board that can run UEFI. It lists the boards I have ported myself, with their state and the newest image from each firmware repository. Many other boards have UEFI from other projects, such as <a href="https://github.com/edk2-porting/edk2-rk3588">edk2-rk3588</a> for RK3588 boards; <a href="/windows/">my images of it for Windows</a> cover those boards too.</p></div>
+</div>
+{{boards}}
+<div class="pf-v6-c-card" id="windows">
+  <div class="pf-v6-c-card__title"><h2 class="pf-v6-c-card__title-text">Windows 11 on Rockchip boards</h2></div>
+  <div class="pf-v6-c-card__body"><p class="card-lede">{{windows_count}} boards with RK3588, RK3576 or RK3566 have firmware and Windows 11 drivers for the Mali GPU, most also for the video decoder and the NPU. <a href="/windows/">All boards and what to expect on them</a>.</p>
+  <p class="card-lede">A user runs it on the <a href="/windows/orange-pi-5-pro/">Orange Pi 5 Pro</a>. Other RK3588 boards that you can try: {{windows_boards}} and <a href="/windows/#rk3588">{{windows_rest}} more</a>.</p></div>
+</div>
+<div class="pf-v6-c-card" id="docs">
+  <div class="pf-v6-c-card__title"><h2 class="pf-v6-c-card__title-text">Docs</h2></div>
+  <div class="pf-v6-c-card__body"><dl class="pf-v6-c-description-list pf-m-horizontal-on-sm kv">
+<div class="pf-v6-c-description-list__group"><dt class="pf-v6-c-description-list__term"><span class="pf-v6-c-description-list__text">RK3576 boards</span></dt><dd class="pf-v6-c-description-list__description"><div class="pf-v6-c-description-list__text"><a href="https://github.com/gahingwoo/edk2-rk3576/tree/main/docs">edk2-rk3576/docs</a><span class="meta">TaishanPi 3M, CM5-IO and ROCK 4D: installing, settings, Windows, Linux and Armbian.</span></div></dd></div>
+<div class="pf-v6-c-description-list__group"><dt class="pf-v6-c-description-list__term"><span class="pf-v6-c-description-list__text">TaishanPi 1M</span></dt><dd class="pf-v6-c-description-list__description"><div class="pf-v6-c-description-list__text"><a href="https://github.com/gahingwoo/quartz64_uefi/blob/tspi1m-v2/docs/taishanpi-1m.md">quartz64_uefi</a><span class="meta">The board page: installing, Windows, and Armbian through Armbian's own U-Boot.</span></div></dd></div>
+<div class="pf-v6-c-description-list__group"><dt class="pf-v6-c-description-list__term"><span class="pf-v6-c-description-list__text">EDK2 Webflash</span></dt><dd class="pf-v6-c-description-list__description"><div class="pf-v6-c-description-list__text"><a href="https://github.com/gahingwoo/edk2-webflash">edk2-webflash</a><span class="meta">How to use it and how it works.</span></div></dd></div>
+<div class="pf-v6-c-description-list__group"><dt class="pf-v6-c-description-list__term"><span class="pf-v6-c-description-list__text">Maskrom Studio</span></dt><dd class="pf-v6-c-description-list__description"><div class="pf-v6-c-description-list__text"><a href="https://github.com/gahingwoo/maskrom-studio">maskrom-studio</a><span class="meta">Supported boards, status and install.</span></div></dd></div>
+</dl></div>
+</div>
+<div class="pf-v6-c-card" id="installing">
+  <div class="pf-v6-c-card__title"><h2 class="pf-v6-c-card__title-text">Installing</h2></div>
+  <div class="pf-v6-c-card__body"><dl class="pf-v6-c-description-list pf-m-horizontal-on-sm kv">
+<div class="pf-v6-c-description-list__group"><dt class="pf-v6-c-description-list__term"><span class="pf-v6-c-description-list__text">In a browser</span></dt><dd class="pf-v6-c-description-list__description"><div class="pf-v6-c-description-list__text"><a href="https://flash.gahingwoo.com">flash.gahingwoo.com</a><span class="meta">Writes the firmware over USB in MaskROM mode.</span></div></dd></div>
+<div class="pf-v6-c-description-list__group"><dt class="pf-v6-c-description-list__term"><span class="pf-v6-c-description-list__text">On the desktop</span></dt><dd class="pf-v6-c-description-list__description"><div class="pf-v6-c-description-list__text"><a href="https://github.com/gahingwoo/maskrom-studio">Maskrom Studio</a><span class="meta">Writes the firmware, installs Windows, or restores Armbian or the factory image.</span></div></dd></div>
+<div class="pf-v6-c-description-list__group"><dt class="pf-v6-c-description-list__term"><span class="pf-v6-c-description-list__text">By hand</span></dt><dd class="pf-v6-c-description-list__description"><div class="pf-v6-c-description-list__text">Each board's documentation lists the steps for its storage.</div></dd></div>
+</dl></div>
+</div>
+<div class="pf-v6-c-card" id="shared-modules">
+  <div class="pf-v6-c-card__title"><h2 class="pf-v6-c-card__title-text">Shared modules</h2></div>
+  <div class="pf-v6-c-card__body"><p class="card-lede"><a href="https://github.com/gahingwoo/edk2-extras">edk2-extras</a> holds the parts that do not depend on the board: the on-screen keyboard, the Simplified Chinese font and touch input.</p></div>
+</div>
+<div class="pf-v6-c-card" id="adding-a-board">
+  <div class="pf-v6-c-card__title"><h2 class="pf-v6-c-card__title-text">Adding a board</h2></div>
+  <div class="pf-v6-c-card__body"><p class="card-lede">Open an <a href="https://github.com/gahingwoo/sbc-uefi/issues">issue</a> with the board name, SoC and a link to its schematics or device tree. Boards with a device tree in mainline Linux are the easiest to support.</p></div>
+</div>
+          </div>

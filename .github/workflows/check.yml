@@ -2,7 +2,8 @@ name: Check
 
 # The site from made-up releases on every push. Daily, whether each released
 # board still has its download: a renamed file leaves "Not available" on the
-# page and nothing fails.
+# page and nothing fails. The pages job builds the site as pages.yml does,
+# without publishing it, and checks its HTML and every link.
 on:
   push:
   pull_request:
@@ -24,6 +25,28 @@ jobs:
         run: python3 tests/test_site.py --live
         env:
           GITHUB_TOKEN: ${{ github.token }}
+  pages:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render site
+        run: python3 scripts/build_site.py --strict
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: HTML
+        # The Nu HTML checker, the one behind validator.w3.org.
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/vnu" vnu-jar@26.12.22
+          java -Xss4m -jar "$RUNNER_TEMP/vnu/node_modules/vnu-jar/build/dist/vnu.jar" --errors-only --skip-non-html site
+      - name: Links
+        run: python3 tests/test_site.py --links
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: site
+          retention-days: 7
   # GitHub stops the schedule of a repository after 60 days without a commit;
   # enabling the workflow again starts the count anew.
   keep-schedule:

@@ -1,0 +1,708 @@
+# The pages below /windows/ and /zh/windows/: one per board and one overview.
+# scripts/windows_pages.py renders them. Every text is ["English", "Chinese"].
+#
+# What is not here, because it is read at build time:
+#   the firmware image    the newest release of the board's repository that has
+#                         a file for `image`; `fallback` when there is none
+#   GPU, video, NPU       FEATURES.json of that release (RK3588)
+#   what works            status.toml of woa-rockchip, for the boards we have
+#                         (scripts/woa-status.toml is the copy for a bad day)
+#   driver package        the newest release of woa-rockchip
+#
+# Links in texts: [text](woa:docs/INSTALL.md) goes to that file on GitHub, and
+# on a Chinese page to its .zh-CN.md twin. Prefixes are in [prefixes].
+
+# The day the texts here last changed: the date search engines are given.
+updated = 2026-12-30
+report = "https://github.com/gahingwoo/wddm-mali/issues/new?template=board_report.yml"
+
+[prefixes]
+woa = "https://github.com/gahingwoo/woa-rockchip/blob/main/"
+mali = "https://github.com/gahingwoo/wddm-mali/blob/main/"
+fw76 = "https://github.com/gahingwoo/edk2-rk3576/blob/main/"
+fw66 = "https://github.com/gahingwoo/quartz64_uefi/blob/tspi1m-v2/"
+fw88 = "https://github.com/gahingwoo/edk2-rk3588/blob/master/"
+
+[drivers]
+repo = "gahingwoo/woa-rockchip"
+image = '^rockchip-drivers-arm64-[0-9.]+\.zip$'
+fallback = { tag = "0.9.3", date = "2026-12-29", files = ["rockchip-drivers-arm64-0.9.3.zip"] }
+
+# ---- firmware repositories -------------------------------------------------
+
+[firmware.rk3588]
+repo = "gahingwoo/edk2-rk3588"
+fallback = { tag = "v1.1-woa.1", date = "2026-12-30", files = ["{image}_UEFI_Release_v1.1-woa.1.img"] }
+pattern = '^{image}_UEFI_Release_.*\.img$'
+[firmware.rk3576]
+repo = "gahingwoo/edk2-rk3576"
+fallback = { tag = "0.7.3", date = "2026-12-29", files = ["{image}-edk2-0.7.3.img"] }
+pattern = '^{image}-edk2-.*\.img$'
+[firmware.rk3566]
+repo = "gahingwoo/quartz64_uefi"
+fallback = { tag = "v2.3-tspi1m.4", date = "2026-12-14", files = ["{image}_EFI.img.gz"] }
+pattern = '^{image}_EFI\.img\.gz$'
+
+# ---- support levels, in the words of the woa-rockchip README ---------------
+
+[support.supported]
+name = ["Supported", "正式支持"]
+means = ["We have the board and repair what breaks.", "板子在我们手上，出问题我们修。"]
+[support.confirmed]
+name = ["Confirmed by a user", "用户确认能用"]
+means = ["We do not have it. A user runs Windows 11 25H2 with our graphics driver on it.", "我们没有这块板。有用户在上面用我们的显卡驱动运行 Windows 11 25H2。"]
+[support.try]
+name = ["You can try", "可以试"]
+means = ["Same chip as the TaishanPi 4M, same drivers. We have not run them on this board, and nobody has told us yet how it went.", "和 TaishanPi 4M 芯片相同，驱动也相同。我们没有在这块板上运行过，也还没有人告诉我们结果。"]
+
+# ---- chips -----------------------------------------------------------------
+
+[chip.RK3588]
+notes = [["Fit a heatsink. Windows shuts down at 105 °C, and the chip resets at 110 °C.", "请装散热片。到 105 °C 时 Windows 会关机，到 110 °C 时芯片会复位。"]]
+gpu = "Mali-G610"
+windows = ["24H2 and later. The drivers are tested on 26H2, on the TaishanPi 4M.", "24H2 及以上。驱动在 TaishanPi 4M 上用 26H2 测试。"]
+overview = ["Mali-G610 graphics. The drivers are made for the chip, so they fit every RK3588 and RK3588S board that has our firmware. The NPU runs language models, no other AI programs.", "显卡是 Mali-G610。驱动是按芯片写的，有我们固件的 RK3588 和 RK3588S 板子都适用。NPU 能运行语言模型，其他 AI 程序用不了。"]
+[chip.RK3576]
+gpu = "Mali-G52"
+windows = ["23H2 at most: the CPU lacks instructions that 24H2 and later need.", "最高 23H2：CPU 缺少 24H2 及以后版本需要的指令。"]
+overview = ["Mali-G52 graphics, video decoder and an NPU for language models. Other RK3576 boards, such as the ArmSoM Sige5 and the NanoPi M5, need [firmware](https://github.com/gahingwoo/edk2-rk3576) of their own first.", "显卡是 Mali-G52，有视频解码，NPU 能运行语言模型。其他 RK3576 板子，例如 ArmSoM Sige5 和 NanoPi M5，要先有自己的[固件](https://github.com/gahingwoo/edk2-rk3576)。"]
+[chip.RK3566]
+gpu = "Mali-G52"
+windows = ["23H2.", "23H2。"]
+overview = ["Mali-G52 graphics. The CPU decodes video, and there is no NPU driver.", "显卡是 Mali-G52。视频由 CPU 解码，没有 NPU 驱动。"]
+
+# ---- what differs between RK3588 boards: Ethernet and analog sound ---------
+# From the tables in woa-rockchip README.md and wddm-mali RK3588-OTHER-BOARDS.md.
+
+[ethernet.gmac]
+status = ["Driver from worproject", "worproject 的驱动"]
+note = ["Uses the chip's own network controller: [worproject's driver package](https://github.com/worproject/Rockchip-Windows-Drivers).", "用芯片自带的网络控制器：[worproject 的驱动包](https://github.com/worproject/Rockchip-Windows-Drivers)。"]
+[ethernet.pcie]
+status = ["Driver from the chip maker", "网卡厂家的驱动"]
+note = ["The network chip is on PCIe. When Windows has no driver for it, take the chip maker's ARM64 driver.", "网卡芯片接在 PCIe 上。Windows 没有自带驱动时，要装芯片厂家的 ARM64 驱动。"]
+[ethernet.none]
+status = ["No port", "没有网口"]
+note = ["The driver package downloads the GPU's firmware during installation, so the board needs a network another way.", "驱动包安装时要下载 GPU 的固件，所以要用别的办法让板子联网。"]
+
+[sound.worproject]
+status = ["Driver from worproject", "worproject 的驱动"]
+note = ["The same [driver package](https://github.com/worproject/Rockchip-Windows-Drivers) as for SD cards.", "和 SD 卡用同一个[驱动包](https://github.com/worproject/Rockchip-Windows-Drivers)。"]
+[sound.es8316]
+status = ["No driver", "没有驱动"]
+note = ["The sound chip is an ES8316.", "声卡芯片是 ES8316。"]
+[sound.none]
+status = ["None", "无"]
+note = ["The firmware describes no analog sound for this board.", "固件没有为这块板描述模拟音频。"]
+
+# Why an image has no NPU: the notes of the board table of edk2-rk3588.
+[npu_off]
+no-dt = ["The NPU needs the right voltage, and mainline Linux has no device tree of this board that names its supply.", "NPU 的供电电压必须正确，而主线 Linux 没有这块板子的设备树，查不到它的供电芯片。"]
+no-regulator = ["The NPU needs the right voltage, and the board's device tree in mainline Linux does not name its regulator.", "NPU 的供电电压必须正确，而这块板子在主线 Linux 的设备树里没有写它的供电芯片。"]
+no-pins = ["The firmware does not set the pins of the I2C bus that the NPU's regulator is on.", "固件没有设置 NPU 供电芯片所在 I2C 总线的引脚。"]
+
+# ---- installing ------------------------------------------------------------
+# A board names its steps with `install`. {name}, {maker} and {drivers} (a link
+# to the driver package) are filled in.
+
+[[install.rk3588-other]]
+text = ["**Keep a way back.** Save the image of the firmware that is on the board now, and find out how the board enters MaskROM mode. Make sure of both before you go on.", "**先留好退路。**保存板子现在用的固件映像，并弄清楚板子怎样进入 MaskROM 模式。确认都没问题再继续。"]
+[[install.rk3588-other]]
+text = ["**Write the firmware** above to the board's SPI flash, eMMC or SD card: [how to flash](https://github.com/gahingwoo/edk2-rk3588#3-flash-the-firmware). A whole image erases what is on that storage. When there is a system on it too, [update only the firmware](https://github.com/gahingwoo/edk2-rk3588#updating-the-firmware).", "**刷写上面的固件**，写到板子的 SPI 闪存、eMMC 或 SD 卡：[刷写方法](fw88:docs/boards.zh-CN.md)。写入整个映像会清除那个存储设备。上面还有系统的话，只更新固件，做法在同一页。"]
+[[install.rk3588-other]]
+text = ["**Install Windows 11 for Arm, 24H2 or later.** Our own installers, [Maskrom Studio](https://github.com/gahingwoo/maskrom-studio) and the [USB stick](woa:docs/INSTALL.md), are made for the five boards we have and do not list this one. Until the drivers are in, connect keyboard and mouse to a USB 3 port.", "**安装 ARM64 版 Windows 11，24H2 或更新。**我们自己的安装工具 [Maskrom Studio](https://github.com/gahingwoo/maskrom-studio) 和[安装 U 盘](woa:docs/INSTALL.md)是为我们手上的五块板做的，不包括这一块。装好驱动之前，键盘和鼠标请接 USB 3 口。"]
+[[install.rk3588-other]]
+text = ["**Install the drivers.** Unpack {drivers}, connect the board to a network, and run in that folder, in a Command Prompt opened as administrator:", "**安装驱动。**解压 {drivers}，让板子联网，在该目录里用管理员命令提示符运行："]
+code = "install.cmd /online rk3588\nshutdown /r /t 0"
+after = ["Secure Boot has to be off. If test signing is missing, the package says what to do and changes nothing.", "Secure Boot 要关闭。如果没有打开测试签名，驱动包会告诉你怎么做，并且不做任何改动。"]
+[[install.rk3588-other]]
+text = ["**Look in Device Manager** under Display adapters for \"Rockchip RK3588 Mali-G610 (WDDM)\". Something else, or a black screen: the [driver's guide](mali:docs/RK3588-OTHER-BOARDS.md) says what to check and how to turn it off.", "**打开设备管理器**，“显示适配器”里应该有 \"Rockchip RK3588 Mali-G610 (WDDM)\"。如果不是，或者黑屏：[检查驱动](mali:docs/RK3588-OTHER-BOARDS.md)，同一页也写了怎样停用它。"]
+[[install.rk3588-other]]
+text = ["**Tell us** with the board report below, also when it failed.", "**告诉我们结果**：填下面的板子报告，不成功也请填。"]
+
+[[install.tspi4m]]
+text = ["**Write the firmware** with [Maskrom Studio](https://github.com/gahingwoo/maskrom-studio) from a computer. On a board that already has a system, choose \"UEFI firmware, keep the partition table\"; the whole image is for an empty eMMC.", "**刷写固件**：在电脑上用 [Maskrom Studio](https://github.com/gahingwoo/maskrom-studio)。板子上已经有系统时，选“UEFI 固件，保留分区表”；完整映像只用于空的 eMMC。"]
+[[install.tspi4m]]
+text = ["**Install Windows 11 23H2** with Maskrom Studio or a [USB stick](woa:docs/INSTALL.md). This erases the eMMC. In the installer only the lower blue USB port takes a keyboard.", "**安装 Windows 11 23H2**：用 Maskrom Studio 或[安装 U 盘](woa:docs/INSTALL.md)。这会清除 eMMC。安装时只有下面那个蓝色 USB 口能接键盘。"]
+[[install.tspi4m]]
+text = ["**Install the drivers.** Unpack {drivers}, plug in a network cable, and run in that folder, in a Command Prompt opened as administrator:", "**安装驱动。**解压 {drivers}，插好网线，在该目录里用管理员命令提示符运行："]
+code = "install.cmd /online tspi4m\nshutdown /r /t 0"
+[[install.tspi4m]]
+text = ["**Upgrade to 26H2** and install the drivers once more: 23H2 does not run the USB 2.0 ports. [Windows on the TaishanPi 4M](woa:docs/boards/tspi4m-windows.md) has the details.", "**升级到 26H2**，再装一次驱动：23H2 上 USB 2.0 口用不了。细节见[在 TaishanPi 4M 上使用 Windows](woa:docs/boards/tspi4m-windows.md)。"]
+[[install.tspi4m]]
+text = ["**An NVMe drive** goes in only after the drivers: Windows' own NVMe driver freezes this board. See [NVMe drives](woa:docs/nvme.md).", "**NVMe 硬盘**要等装完驱动再插：Windows 自带的 NVMe 驱动会让这块板卡死。见 [NVMe 硬盘](woa:docs/nvme.md)。"]
+
+[[install.rk3576-emmc]]
+text = ["**The easy way:** [Maskrom Studio](https://github.com/gahingwoo/maskrom-studio) writes the firmware, Windows and the drivers from a computer over USB. You bring the Windows 11 23H2 ARM64 image.", "**简单的办法：**[Maskrom Studio](https://github.com/gahingwoo/maskrom-studio) 在电脑上通过 USB 写入固件、Windows 和驱动。Windows 11 23H2 ARM64 映像要自己准备。"]
+[[install.rk3576-emmc]]
+text = ["**With a USB stick:** write the eMMC image above to the board ([how to flash](fw76:docs/flash.md)), then follow [Install Windows](woa:docs/INSTALL.md). Installing erases the eMMC.", "**用 U 盘：**先把上面的 eMMC 映像写到板子上（[刷写方法](fw76:docs/flash.md)），再按[安装 Windows](woa:docs/INSTALL.md) 操作。安装会清除 eMMC。"]
+[[install.rk3576-emmc]]
+text = ["**Update the drivers** later with [Rockchip Tools](https://github.com/gahingwoo/rockchip-tools) on the board, or by hand with {drivers}: [install and update the drivers](woa:docs/update.md).", "**以后更新驱动**：在板子上用 [Rockchip Tools](https://github.com/gahingwoo/rockchip-tools)，或者手动用 {drivers}：[安装和更新驱动](woa:docs/update.md)。"]
+
+[[install.rock4d]]
+text = ["**Write the firmware** above to the 16 MB SPI flash: [how to flash](fw76:docs/flash.md). The settings of the firmware are reset.", "**把上面的固件写到** 16 MB SPI 闪存：[刷写方法](fw76:docs/flash.md)。固件设置会恢复默认值。"]
+[[install.rock4d]]
+text = ["**Install Windows 11 23H2 to an NVMe drive** with [Maskrom Studio](https://github.com/gahingwoo/maskrom-studio) and an SD card. The board has no eMMC, and our USB stick installs only to an eMMC.", "**把 Windows 11 23H2 装到 NVMe 硬盘**：用 [Maskrom Studio](https://github.com/gahingwoo/maskrom-studio) 和一张 SD 卡。这块板没有 eMMC，而我们的安装 U 盘只能装到 eMMC。"]
+[[install.rock4d]]
+text = ["**Use a network cable:** Wi-Fi and Bluetooth of this board have no driver in Windows.", "**请用网线：**这块板的 Wi-Fi 和蓝牙在 Windows 里没有驱动。"]
+[[install.rock4d]]
+text = ["**Update the drivers** later with [Rockchip Tools](https://github.com/gahingwoo/rockchip-tools) on the board, or by hand with {drivers}: [install and update the drivers](woa:docs/update.md).", "**以后更新驱动**：在板子上用 [Rockchip Tools](https://github.com/gahingwoo/rockchip-tools)，或者手动用 {drivers}：[安装和更新驱动](woa:docs/update.md)。"]
+
+[[install.tspi1m]]
+text = ["**Fit a heatsink** and write the firmware above to the eMMC with [Maskrom Studio](https://github.com/gahingwoo/maskrom-studio).", "**先装散热片**，再用 [Maskrom Studio](https://github.com/gahingwoo/maskrom-studio) 把上面的固件写到 eMMC。"]
+[[install.tspi1m]]
+text = ["**Change two settings** in the firmware setup (Esc at the logo), under *RK356x Platform Configuration*: *System Table Selection* to ACPI, or Windows does not start, and *CPU Clock* to 1416 MHz, or the board overheats without a heatsink.", "**改两个固件设置**（开机标志出现时按 Esc），在 *RK356x Platform Configuration* 里：*System Table Selection* 改为 ACPI，否则 Windows 不能启动；*CPU Clock* 改为 1416 MHz，否则不装散热片时板子会过热。"]
+[[install.tspi1m]]
+text = ["**Install Windows 11 23H2** with Maskrom Studio or a USB stick. The stick needs an extra USB driver on this board: [Windows on the TaishanPi 1M](woa:docs/boards/tspi1m-windows.md).", "**安装 Windows 11 23H2**：用 Maskrom Studio 或 U 盘。在这块板上，U 盘需要额外的 USB 驱动：[在 TaishanPi 1M 上使用 Windows](woa:docs/boards/tspi1m-windows.md)。"]
+[[install.tspi1m]]
+text = ["**Install the drivers.** Unpack {drivers}, plug in a network cable, and run in that folder, in a Command Prompt opened as administrator:", "**安装驱动。**解压 {drivers}，插好网线，在该目录里用管理员命令提示符运行："]
+code = "install.cmd /online tspi1m\nshutdown /r /t 0"
+
+# ---- boards ----------------------------------------------------------------
+# slug      the address: /windows/<slug>/. Never change it once published.
+# name      as in the woa-rockchip README; `the = false`: no "the" before it
+# title     a shorter name for the page title and the lists; default: name
+# zh        a Chinese name people search for
+# image     the board's part of the file name in the release; a table when
+#           there is more than one file: file name part = what it is for
+# status    the board's id in status.toml of woa-rockchip (boards we have)
+# notes     what is true for this board only
+
+[[boards]]
+slug = "taishanpi-4m"
+name = "JLCLab (LCKFB) TaishanPi 4M"
+title = "TaishanPi 4M"
+zh = "泰山派 4M"
+chip = "RK3588"
+support = "supported"
+firmware = "rk3588"
+image = "tspi-4m"
+status = "tspi4m"
+npu_mhz = 1000
+ethernet = "gmac"
+install = "tspi4m"
+notes = [
+  ["The board we test RK3588 drivers on. Most tests ran on Windows 11 26H2, build 26300.", "我们用这块板测试 RK3588 的驱动，大部分测试在 Windows 11 26H2（26300）上进行。"],
+  ["*NPU Clock* is 1 GHz by default on this board; 750 MHz runs cooler.", "这块板的 *NPU Clock* 默认是 1 GHz；选 750 MHz 温度更低。"],
+  ["*eMMC HS200 in Windows (experimental)* makes the eMMC about three times as fast. It is off by default: back up first.", "*eMMC HS200 in Windows (experimental)* 让 eMMC 的速度达到原来的三倍左右。默认关闭，打开前先备份。"],
+]
+
+[[boards]]
+slug = "taishanpi-3m"
+name = "JLCLab (LCKFB) TaishanPi 3M"
+title = "TaishanPi 3M"
+zh = "泰山派 3M"
+chip = "RK3576"
+support = "supported"
+firmware = "rk3576"
+image = { TaishanPi3M-emmc = ["eMMC, needed for Windows", "eMMC，运行 Windows 必须用它"], TaishanPi3M-sdcard = ["SD card", "SD 卡"] }
+status = "tspi3m"
+install = "rk3576-emmc"
+notes = [
+  ["For Windows the firmware has to be on the eMMC.", "运行 Windows 时，固件必须在 eMMC 上。"],
+  ["The board comes with 32, 64 or 128 GB of eMMC; the image fits all three.", "板子有 32、64 和 128 GB 三种 eMMC，固件映像都适用。"],
+  ["The firmware uses the DSI screen when its touch controller answers, otherwise HDMI. Plug the ribbon only with the power off.", "触摸控制器有应答时固件用 DSI 屏，否则用 HDMI。插拔排线前先断电。"],
+]
+docs = ["TaishanPi 3M: firmware, buttons and screen", "fw76:docs/boards/tspi3m.md", "TaishanPi 3M：固件、按键和屏幕"]
+
+[[boards]]
+slug = "armsom-cm5-io"
+name = "ArmSoM CM5-IO"
+chip = "RK3576"
+support = "supported"
+firmware = "rk3576"
+image = { CM5IO-emmc = ["eMMC, needed for Windows", "eMMC，运行 Windows 必须用它"], CM5IO-sdcard = ["SD card", "SD 卡"] }
+status = "cm5io"
+install = "rk3576-emmc"
+notes = [
+  ["For Windows the firmware has to be on the eMMC. The CM5 comes with 32, 64 or 128 GB of it; the image fits all three.", "运行 Windows 时，固件必须在 eMMC 上。CM5 有 32、64 和 128 GB 三种 eMMC，固件映像都适用。"],
+  ["An NVMe drive serves as a data drive.", "NVMe 硬盘可以作为数据盘使用。"],
+  ["A module on another carrier board than the CM5-IO is another board: this image is for the CM5-IO.", "把核心板装到 CM5-IO 以外的底板上，就是另一块板子：这个映像只用于 CM5-IO。"],
+]
+docs = ["ArmSoM CM5-IO: firmware and hardware notes", "fw76:docs/boards/cm5io.md", "ArmSoM CM5-IO：固件和硬件说明"]
+
+[[boards]]
+slug = "radxa-rock-4d"
+name = "Radxa ROCK 4D"
+chip = "RK3576"
+support = "supported"
+firmware = "rk3576"
+image = { ROCK4D-spi = ["SPI flash", "SPI 闪存"] }
+status = "rock4d"
+install = "rock4d"
+notes = [
+  ["Windows starts from an NVMe drive. The board has no eMMC, and UFS storage has no driver.", "Windows 从 NVMe 硬盘启动。这块板没有 eMMC；UFS 存储没有驱动。"],
+  ["Keep *CPU Idle States* disabled, the default, or Windows stops at boot.", "*CPU Idle States* 请保持关闭（默认值），否则 Windows 启动时会停住。"],
+]
+docs = ["Radxa ROCK 4D: firmware and hardware notes", "fw76:docs/boards/rock4d.md", "Radxa ROCK 4D：固件和硬件说明"]
+
+[[boards]]
+slug = "taishanpi-1m"
+name = "JLCLab (LCKFB) TaishanPi 1M"
+title = "TaishanPi 1M"
+zh = "泰山派 1M"
+chip = "RK3566"
+support = "supported"
+firmware = "rk3566"
+image = { TAISHANPI-1M = ["SD card or eMMC", "SD 卡或 eMMC"] }
+status = "tspi1m"
+install = "tspi1m"
+notes = [
+  ["2 GB of memory and 16 GB of eMMC.", "2 GB 内存，16 GB eMMC。"],
+  ["The 3.1 inch screen and an HDMI monitor can show two desktops.", "3.1 寸屏和 HDMI 显示器可以同时使用，组成扩展桌面。"],
+  ["Change firmware settings in the firmware setup: Windows cannot save them.", "固件设置只能在固件的设置界面里改，Windows 不能保存它们。"],
+]
+docs = ["TaishanPi 1M: firmware, screen and Armbian", "https://github.com/gahingwoo/quartz64_uefi/blob/tspi1m-v2/docs/taishanpi-1m.md", "TaishanPi 1M：固件、屏幕和 Armbian（英文）"]
+
+[[boards]]
+slug = "orange-pi-5-pro"
+name = "Orange Pi 5 Pro"
+zh = "香橙派 5 Pro"
+chip = "RK3588S"
+support = "confirmed"
+firmware = "rk3588"
+image = "orangepi-5pro"
+npu_mhz = 750
+ethernet = "pcie"
+sound = "none"
+hdmi_sound = true
+install = "rk3588-other"
+notes = [
+  ["This image sets the board's memory supply to the right voltage.", "这个固件把板子的内存供电设到了正确的电压。"],
+  ["Under Linux the second HDMI port stays dark.", "在 Linux 里，第二个 HDMI 口没有画面。"],
+]
+
+[[boards]]
+slug = "radxa-rock-5b"
+name = "Radxa ROCK 5B"
+chip = "RK3588"
+support = "try"
+firmware = "rk3588"
+image = "rock-5b"
+npu_mhz = 750
+ethernet = "pcie"
+sound = "es8316"
+install = "rk3588-other"
+notes = [["The ROCK 5B+ has an image of its own; do not swap the two.", "ROCK 5B+ 有自己的固件，两者不要混用。"]]
+
+[[boards]]
+slug = "radxa-rock-5b-plus"
+name = "Radxa ROCK 5B+"
+chip = "RK3588"
+support = "try"
+firmware = "rk3588"
+image = "rock-5bplus"
+npu_mhz = 750
+ethernet = "pcie"
+sound = "es8316"
+install = "rk3588-other"
+notes = [["The file name says `rock-5bplus`. `rock-5b` is the image of the older ROCK 5B.", "文件名里是 `rock-5bplus`；`rock-5b` 是 ROCK 5B 的固件。"]]
+
+[[boards]]
+slug = "radxa-rock-5-itx"
+name = "Radxa ROCK 5 ITX"
+chip = "RK3588"
+support = "try"
+firmware = "rk3588"
+image = "rock-5-itx"
+npu_mhz = 750
+ethernet = "pcie"
+sound = "es8316"
+install = "rk3588-other"
+
+[[boards]]
+slug = "radxa-rock-5a"
+name = "Radxa ROCK 5A"
+chip = "RK3588S"
+support = "try"
+firmware = "rk3588"
+image = "rock-5a"
+npu_mhz = 750
+ethernet = "gmac"
+sound = "es8316"
+install = "rk3588-other"
+
+[[boards]]
+slug = "orange-pi-5"
+name = "Orange Pi 5"
+zh = "香橙派 5"
+chip = "RK3588S"
+support = "try"
+firmware = "rk3588"
+image = "orangepi-5"
+npu_mhz = 750
+ethernet = "gmac"
+sound = "worproject"
+install = "rk3588-other"
+notes = [["The Orange Pi 5 Plus and the Orange Pi 5 Pro have images of their own.", "Orange Pi 5 Plus 和 Orange Pi 5 Pro 各有自己的固件。"]]
+
+[[boards]]
+slug = "orange-pi-5-plus"
+name = "Orange Pi 5 Plus"
+zh = "香橙派 5 Plus"
+chip = "RK3588"
+support = "try"
+firmware = "rk3588"
+image = "orangepi-5plus"
+npu_mhz = 750
+ethernet = "pcie"
+sound = "worproject"
+install = "rk3588-other"
+
+[[boards]]
+slug = "nanopc-t6"
+name = "FriendlyELEC NanoPC-T6"
+chip = "RK3588"
+support = "try"
+firmware = "rk3588"
+image = "nanopc-t6"
+npu_mhz = 750
+ethernet = "pcie"
+sound = "none"
+install = "rk3588-other"
+
+[[boards]]
+slug = "nanopi-m6"
+name = "FriendlyELEC NanoPi M6"
+chip = "RK3588S"
+support = "try"
+firmware = "rk3588"
+image = "nanopi-m6"
+npu_mhz = 750
+ethernet = "gmac"
+sound = "none"
+install = "rk3588-other"
+
+[[boards]]
+slug = "nanopi-r6c"
+name = "FriendlyELEC NanoPi R6C"
+chip = "RK3588S"
+support = "try"
+firmware = "rk3588"
+image = "nanopi-r6c"
+npu_mhz = 750
+ethernet = "gmac"
+sound = "none"
+install = "rk3588-other"
+notes = [["The NanoPi R6S has an image of its own; do not swap the two.", "NanoPi R6S 有自己的固件，两者不要混用。"]]
+
+[[boards]]
+slug = "nanopi-r6s"
+name = "FriendlyELEC NanoPi R6S"
+chip = "RK3588S"
+support = "try"
+firmware = "rk3588"
+image = "nanopi-r6s"
+npu_mhz = 750
+ethernet = "gmac"
+sound = "none"
+install = "rk3588-other"
+notes = [["The NanoPi R6C has an image of its own; do not swap the two.", "NanoPi R6C 有自己的固件，两者不要混用。"]]
+
+[[boards]]
+slug = "cm3588-nas"
+name = "FriendlyELEC CM3588 NAS"
+chip = "RK3588"
+support = "try"
+firmware = "rk3588"
+image = "nanopc-cm3588-nas"
+npu_off = "no-pins"
+ethernet = "pcie"
+sound = "none"
+install = "rk3588-other"
+
+[[boards]]
+slug = "roc-rk3588s-pc"
+name = "Firefly ROC-RK3588S-PC"
+chip = "RK3588S"
+support = "try"
+firmware = "rk3588"
+image = "roc-rk3588s-pc"
+npu_mhz = 750
+ethernet = "gmac"
+sound = "worproject"
+install = "rk3588-other"
+
+[[boards]]
+slug = "aio-3588q"
+name = "Firefly AIO-3588Q"
+chip = "RK3588"
+support = "try"
+firmware = "rk3588"
+image = "aio-3588q"
+npu_off = "no-dt"
+ethernet = "gmac"
+sound = "worproject"
+install = "rk3588-other"
+
+[[boards]]
+slug = "itx-3588j"
+name = "Firefly ITX-3588J"
+chip = "RK3588"
+support = "try"
+firmware = "rk3588"
+image = "itx-3588j"
+npu_off = "no-pins"
+ethernet = "gmac"
+sound = "none"
+install = "rk3588-other"
+
+[[boards]]
+slug = "station-m3"
+name = "StationPC Station M3"
+chip = "RK3588S"
+support = "try"
+firmware = "rk3588"
+image = "station-m3"
+npu_mhz = 750
+ethernet = "gmac"
+sound = "worproject"
+install = "rk3588-other"
+
+[[boards]]
+slug = "indiedroid-nova"
+name = "ameriDroid Indiedroid Nova"
+chip = "RK3588S"
+support = "try"
+firmware = "rk3588"
+image = "indiedroid-nova"
+npu_mhz = 750
+ethernet = "pcie"
+sound = "worproject"
+install = "rk3588-other"
+
+[[boards]]
+slug = "khadas-edge2"
+name = "Khadas Edge2"
+chip = "RK3588S"
+support = "try"
+firmware = "rk3588"
+image = "edge2"
+npu_off = "no-regulator"
+ethernet = "none"
+sound = "es8316"
+install = "rk3588-other"
+
+[[boards]]
+slug = "mixtile-blade-3"
+name = "Mixtile Blade 3"
+chip = "RK3588"
+support = "try"
+firmware = "rk3588"
+image = "blade3"
+npu_off = "no-dt"
+ethernet = "pcie"
+sound = "none"
+install = "rk3588-other"
+notes = [["Give the board a fixed voltage higher than 5 V: at 5 V it cannot power anything that is plugged into it. The firmware does not negotiate USB-PD.", "请给板子提供高于 5 V 的固定电压：5 V 时它不能给外接设备供电。固件不支持 USB-PD 协商。"]]
+
+[[boards]]
+slug = "fydetab-duo"
+name = "Fydetab Duo"
+chip = "RK3588S"
+support = "try"
+firmware = "rk3588"
+image = "fydetab-duo"
+npu_off = "no-dt"
+ethernet = "none"
+sound = "worproject"
+display = ["Not tried", "没有试过"]
+display_note = ["The tablet's own screen is a compressed (DSC) panel. The graphics driver has never been run on one.", "平板自带的是压缩（DSC）屏，显卡驱动从没在这种屏上运行过。"]
+install = "rk3588-other"
+notes = [["A tablet with one screen: prepare the way to turn the graphics driver off before you install it.", "这是只有一块屏的平板：安装显卡驱动之前，先准备好停用它的办法。"]]
+
+[[boards]]
+slug = "hinlink-h88k"
+name = "Hinlink H88K"
+chip = "RK3588"
+support = "try"
+firmware = "rk3588"
+image = "h88k"
+npu_off = "no-dt"
+ethernet = "gmac"
+sound = "worproject"
+install = "rk3588-other"
+
+[[boards]]
+slug = "mekotronics-r58x"
+name = "Mekotronics R58X"
+chip = "RK3588"
+support = "try"
+firmware = "rk3588"
+image = "r58x"
+npu_off = "no-dt"
+ethernet = "gmac"
+sound = "worproject"
+install = "rk3588-other"
+notes = [["The R58 Mini has an image of its own; do not swap the two.", "R58 Mini 有自己的固件，两者不要混用。"]]
+
+[[boards]]
+slug = "mekotronics-r58-mini"
+name = "Mekotronics R58 Mini"
+chip = "RK3588"
+support = "try"
+firmware = "rk3588"
+image = "r58-mini"
+npu_off = "no-dt"
+ethernet = "gmac"
+sound = "none"
+install = "rk3588-other"
+notes = [["The R58X has an image of its own; do not swap the two.", "R58X 有自己的固件，两者不要混用。"]]
+
+[[boards]]
+slug = "buzztv-powerstation-6"
+name = "BuzzTV PowerStation 6"
+chip = "RK3588"
+support = "try"
+firmware = "rk3588"
+image = "powerstation-6"
+npu_off = "no-dt"
+ethernet = "gmac"
+sound = "none"
+install = "rk3588-other"
+
+# ---- words of the page frame and the generator -----------------------------
+
+[t]
+comma = [", ", "，"]
+list = [", ", "、"]
+skip = ["Skip to content", "跳到正文"]
+site = ["Site", "网站"]
+nav_open = ["Site navigation", "网站导航"]
+theme = ["Toggle light and dark theme", "切换浅色和深色"]
+on_page = ["On this page", "本页内容"]
+pages = ["Pages", "页面"]
+boards = ["Boards", "固件列表（英文）"]
+windows_nav = ["Windows on Rockchip", "Rockchip 板子跑 Windows"]
+docs = ["Docs", "文档（英文）"]
+flashing = ["Flashing", "刷写"]
+flash_browser = ["Flash in a browser", "在浏览器里刷写"]
+elsewhere = ["Elsewhere", "其他网站"]
+author = ["Author", "作者"]
+blog = ["Blog", "博客"]
+this_site = ["This site", "本站"]
+installing = ["Installing", "安装（英文）"]
+adding = ["Adding a board", "增加板子（英文）"]
+foot_about = ["Auckland, New Zealand. Firmware for Arm boards, and the parts of Linux that talk to hardware.", "新西兰奥克兰。做 Arm 板子的固件，以及 Linux 里和硬件打交道的部分。"]
+foot_bugs = ["Bug reports go to the board's firmware repository.", "问题请提到板子对应的固件仓库。"]
+site_info = ["Site information", "网站信息"]
+generated = ["Generated {when} from GitHub releases", "{when} 根据 GitHub 发布页生成"]
+source = ["View page source", "查看网页源码"]
+other_language = ["简体中文", "English"]
+home = ["UEFI firmware", "UEFI 固件"]
+crumbs = ["Breadcrumb", "当前位置"]
+note = ["Warning", "注意"]
+
+windows = ["Windows on Rockchip boards", "Rockchip 开发板上的 Windows"]
+all_title = ["Windows 11 on Rockchip boards: RK3588, RK3576, RK3566", "Rockchip 开发板安装 Windows 11：RK3588、RK3576、RK3566"]
+all_h1 = ["Windows 11 on Rockchip boards", "在 Rockchip 开发板上运行 Windows 11"]
+all_description = ["{count} boards with RK3588, RK3576 or RK3566: UEFI firmware to download and Windows 11 on Arm drivers for the Mali GPU, video decoder and NPU, board by board.", "{count} 块 RK3588、RK3576、RK3566 开发板：可下载的 UEFI 固件，以及 Mali 显卡、视频解码和 NPU 的 Windows 11 on Arm 驱动，逐块说明。"]
+all_lede = ["Windows 11 on Arm runs on Rockchip boards with UEFI firmware and drivers for the chip. Both are free: the firmware for {count} boards, a graphics driver for the Mali GPU ([wddm-mali](https://github.com/gahingwoo/wddm-mali)), and drivers for the video decoder, the NPU and more ([woa-rockchip](https://github.com/gahingwoo/woa-rockchip)).", "有了 UEFI 固件和芯片驱动，Rockchip 开发板就能运行 Windows 11 on Arm。两者都免费：{count} 块板子的固件，Mali 显卡驱动（[wddm-mali](https://github.com/gahingwoo/wddm-mali)），以及视频解码、NPU 等驱动（[woa-rockchip](https://github.com/gahingwoo/woa-rockchip)）。"]
+all_lede2 = ["Choose your board: its page has the firmware image, what to expect and the steps.", "选择你的板子：每块板的页面上有固件映像、能用什么和安装步骤。"]
+levels = ["Support levels", "支持级别"]
+port = ["Needs a port", "需要移植"]
+port_means = ["A board that is not on this page. The drivers fit the chip, but Windows needs firmware made for the board first. Never use the image of another board.", "这一页上没有的板子。驱动适合芯片，但 Windows 需要先有为这块板子做的固件。不要用别的板子的映像。"]
+
+title = ["Windows 11 on the {short} ({chip}): GPU driver, firmware", "{short}（{chip}）安装 Windows 11：显卡驱动和固件"]
+h1 = ["Windows 11 on the {name} ({chip})", "在 {name}（{chip}）上运行 Windows 11"]
+desc_ours = ["Windows 11 on the {short} ({chip}), tested on the board: what works, UEFI firmware image, {gpu} graphics driver{npu} and how to install.", "在 {short}（{chip}）上实测的 Windows 11：能用什么、UEFI 固件下载、{gpu} 显卡驱动{npu}和安装步骤。"]
+desc_confirmed = ["A user runs Windows 11 on the {short} ({chip}) with our {gpu} graphics driver. UEFI firmware image, drivers{npu}, and how to install.", "有用户在 {short}（{chip}）上用我们的 {gpu} 显卡驱动运行 Windows 11。UEFI 固件下载、驱动{npu}和安装步骤。"]
+desc_try = ["UEFI firmware image for the {short} ({chip}) and Windows 11 drivers for its {gpu} GPU, video decoder{npu} and USB 2.0. Not run by us on this board yet.", "{short}（{chip}）的 UEFI 固件，以及 {gpu} 显卡、视频解码{npu}和 USB 2.0 的 Windows 11 驱动。我们还没有在这块板上运行过。"]
+desc_npu = [", NPU driver", "、NPU 驱动"]
+desc_npu_try = [", NPU", "、NPU "]
+lede_ours = ["Windows 11 runs on the {name} with our [firmware]({fwrepo}) and [drivers](https://github.com/gahingwoo/woa-rockchip). The graphics driver for its {gpu} is [wddm-mali](https://github.com/gahingwoo/wddm-mali). We test on this board.", "用我们的[固件]({fwrepo})和[驱动](https://github.com/gahingwoo/woa-rockchip)，{name} 可以运行 Windows 11。它的 {gpu} 显卡由 [wddm-mali](https://github.com/gahingwoo/wddm-mali) 驱动。我们在这块板上测试。"]
+lede_other = ["There is a Windows 11 graphics driver for the {gpu} of the {name}: [wddm-mali](https://github.com/gahingwoo/wddm-mali). It comes in one package with the other [drivers for the {base}](https://github.com/gahingwoo/woa-rockchip), and [our firmware]({fwrepo}) has an image for this board, ready for Windows.", "{name} 的 {gpu} 显卡有 Windows 11 驱动：[wddm-mali](https://github.com/gahingwoo/wddm-mali)。它和其他 [{base} 驱动](https://github.com/gahingwoo/woa-rockchip)在同一个包里。[我们的固件]({fwrepo})有这块板子专用的映像，可以直接用于 Windows。"]
+
+overview = ["Overview", "概况"]
+k_support = ["Support", "支持级别"]
+k_chip = ["Chip", "芯片"]
+k_gpu_is = ["{gpu} graphics", "{gpu} 显卡"]
+k_windows = ["Windows 11", "Windows 11"]
+k_firmware = ["Firmware", "固件"]
+k_drivers = ["Drivers", "驱动"]
+works = ["What works", "能用什么"]
+expect = ["What to expect", "大概能用什么"]
+works_lede = ["Seen on this board. The list comes from [what works on which board](woa:docs/status.md).", "在这块板上实际看到的结果，来自[各板能用什么](woa:docs/status.md)。"]
+expect_lede = ["\"Driver available\" means: the part is in the chip or on the board, and there is a driver for it. This is read from the firmware and the drivers, not tested on this board.", "“有驱动”是指：芯片或板子上有这个功能，也有对应的驱动。这张表根据固件和驱动整理，没有在这块板上实测。"]
+expect_lede_confirmed = ["The graphics driver is confirmed by a user. The rest is read from the firmware and the drivers, not tested by us on this board.", "显卡驱动由用户确认能用。其余根据固件和驱动整理，我们没有在这块板上实测。"]
+c_part = ["Part", "部件"]
+c_state = ["Status", "状态"]
+c_notes = ["Notes", "说明"]
+c_board = ["Board", "板子"]
+s_yes = ["Works", "能用"]
+s_part = ["Partly", "部分能用"]
+s_untested = ["Not tried", "没试过"]
+s_no = ["No", "不能"]
+s_none = ["Not on this board", "板子上没有"]
+s_available = ["Driver available", "有驱动"]
+s_confirmed = ["Confirmed by a user", "用户确认能用"]
+s_inbox = ["Windows' own driver", "Windows 自带驱动"]
+s_worproject = ["Driver from worproject", "worproject 的驱动"]
+s_off = ["Not in this image", "这个固件里没有"]
+s_none_driver = ["No driver", "没有驱动"]
+s_depends = ["Depends on the card", "看网卡"]
+p_gpu = ["Graphics, 3D", "显卡、3D"]
+p_video = ["Video decoder", "视频解码"]
+p_npu = ["NPU", "NPU"]
+p_display = ["HDMI monitor", "HDMI 显示器"]
+p_screen = ["Built-in screen", "自带屏幕"]
+p_usb2 = ["USB 2.0 ports", "USB 2.0 口"]
+p_usb3 = ["USB 3 ports", "USB 3 口"]
+p_ethernet = ["Ethernet", "以太网"]
+p_sd = ["SD card, eMMC", "SD 卡、eMMC"]
+p_nvme = ["NVMe, SATA", "NVMe、SATA"]
+p_hdmi_sound = ["HDMI sound", "HDMI 声音"]
+p_sound = ["Analog sound", "模拟音频"]
+p_wifi = ["Wi-Fi, Bluetooth", "Wi-Fi、蓝牙"]
+p_fan = ["Fan, keys, LEDs", "风扇、按键、指示灯"]
+n_gpu = ["{gpu} with [wddm-mali](https://github.com/gahingwoo/wddm-mali): Direct3D up to feature level 10_1 and OpenGL up to 3.1. Most current games need more: [which programs run](woa:docs/3d.md).", "{gpu}，用 [wddm-mali](https://github.com/gahingwoo/wddm-mali)：Direct3D 最高功能级别 10_1，OpenGL 最高 3.1。现在的大多数游戏要求更高：[哪些程序能运行](woa:docs/3d.md)。"]
+n_video = ["H.264, HEVC, VP9 and AV1. On the TaishanPi 4M, Edge, Chrome and ffmpeg use it: [video playback](woa:docs/video.md).", "H.264、HEVC、VP9 和 AV1。在 TaishanPi 4M 上，Edge、Chrome 和 ffmpeg 会用它：[视频播放](woa:docs/video.md)。"]
+n_npu = ["{mhz}. Runs language models with charsiu; other AI programs, Copilot included, cannot use it: [NPU](woa:docs/npu.md).", "{mhz}。可以用 charsiu 运行语言模型；其他 AI 程序（包括 Copilot）用不了：[NPU](woa:docs/npu.md)。"]
+n_npu_750 = ["750 MHz, 1 GHz is a choice in the firmware setup", "750 MHz，可以在固件设置里选 1 GHz"]
+n_display = ["The driver takes over one output. Hot-plug and other resolutions need the graphics driver.", "驱动只接管一个输出。热插拔和切换分辨率需要显卡驱动。"]
+n_usb2 = ["Needs Windows 11 24H2 or later.", "需要 Windows 11 24H2 或更新版本。"]
+n_nvme = ["Windows can freeze with its own NVMe driver on the RK3588. If it does, set *NVMe in Windows* to Disabled in the firmware setup.", "在 RK3588 上，Windows 用自带的 NVMe 驱动可能会卡死。遇到时，在固件设置里把 *NVMe in Windows* 设为 Disabled。"]
+n_sd = ["[Rockchip-Windows-Drivers](https://github.com/worproject/Rockchip-Windows-Drivers), installed separately.", "[Rockchip-Windows-Drivers](https://github.com/worproject/Rockchip-Windows-Drivers)，要另外安装。"]
+n_hdmi_sound = ["The firmware offers it on this board.", "固件在这块板上提供这个功能。"]
+n_no_hdmi_sound = ["The firmware does not offer it on this board.", "固件在这块板上不提供这个功能。"]
+n_wifi = ["The card maker's ARM64 driver, if there is one.", "用网卡厂家的 ARM64 驱动（如果有）。"]
+n_fan = ["The firmware does not describe them to Windows.", "固件没有向 Windows 描述它们。"]
+
+download = ["Download firmware", "下载固件"]
+fw_title = ["Firmware for this board", "这块板子的固件"]
+fw_lede = ["UEFI firmware for the {name}, from [{repo} {tag}]({url}), {date}.", "{name} 的 UEFI 固件，来自 [{repo} {tag}]({url})，{date}。"]
+fw_image = ["Firmware image", "固件映像"]
+fw_whole = ["Whole image", "完整映像"]
+fw_update = ["Update, keeps the partition table", "更新用，保留分区表"]
+warn_title = ["Only for the {short}", "只用于 {short}"]
+warn = ["Never write the image of another board: voltages and pins differ, and a wrong voltage can damage the board. Before you flash, make sure that you can write your old firmware back.", "不要刷别的板子的映像：电压和引脚不一样，电压不对可能损坏板子。刷写之前，请先确认自己能把原来的固件写回去。"]
+steps = ["Install, step by step", "安装步骤"]
+steps_ours = ["Installing", "安装"]
+notes = ["Good to know", "需要知道的"]
+report = ["Tell us how it went", "告诉我们结果"]
+report_other = ["You tried Windows on the {name}? A short board report helps the next owner, whether it works or not. It takes two minutes and needs no logs. A board that works moves up a support level. On boards we do not have we help as far as we can, but cannot promise a repair.", "在 {name} 上试过 Windows？不管成不成功，请填一份简短的板子报告，对下一位用户很有帮助。只要两分钟，不用附日志。能用的板子会升级支持级别。我们没有的板子，我们尽力帮忙，但不保证能修好。"]
+report_ours = ["You run Windows on the {name}? A short board report says what works for you and what does not. It takes two minutes and needs no logs.", "你在 {name} 上运行 Windows？请填一份简短的板子报告，说说哪些能用、哪些不能用。只要两分钟，不用附日志。"]
+report_button = ["Send a board report", "填写板子报告"]
+more = ["Projects and guides", "项目和文档"]
+m_guide = ["Guide for this chip", "这种芯片的指南"]
+m_guide_text = ["[Our drivers on another RK3588 board](mali:docs/RK3588-OTHER-BOARDS.md)", "[在其他 RK3588 板子上用我们的驱动](mali:docs/RK3588-OTHER-BOARDS.md)"]
+m_guide_meta = ["What to check after the installation, and what to do when the screen stays black.", "装好后检查什么，黑屏时怎么办。"]
+m_board = ["This board", "这块板子"]
+m_drivers = ["Windows drivers", "Windows 驱动"]
+m_drivers_text = ["[woa-rockchip](https://github.com/gahingwoo/woa-rockchip)", "[woa-rockchip](https://github.com/gahingwoo/woa-rockchip/blob/main/README.zh-CN.md)"]
+m_drivers_meta = ["Windows 11 on Arm drivers for RK3588, RK3576 and RK3566 boards.", "RK3588、RK3576、RK3566 开发板的 Windows 11 驱动。"]
+m_gpu = ["Graphics driver", "显卡驱动"]
+m_gpu_text = ["[wddm-mali](https://github.com/gahingwoo/wddm-mali)", "[wddm-mali](https://github.com/gahingwoo/wddm-mali/blob/main/README.zh-CN.md)"]
+m_gpu_meta = ["Windows graphics driver for the {gpu}.", "{gpu} 的 Windows 显卡驱动。"]
+m_npu = ["NPU driver", "NPU 驱动"]
+m_npu_text = ["[woa-rockchip-npu](https://github.com/gahingwoo/woa-rockchip-npu)", "[woa-rockchip-npu](https://github.com/gahingwoo/woa-rockchip-npu)"]
+m_npu_meta = ["Windows driver for the Rockchip NPU, and charsiu, which runs language models on it.", "Rockchip NPU 的 Windows 驱动，以及用它运行语言模型的 charsiu。"]
+m_fw = ["UEFI firmware", "UEFI 固件"]
+m_fw_meta = ["Source, all releases and the setup options.", "源代码、所有版本和设置选项。"]
+m_trouble = ["Something is wrong", "出了问题"]
+m_trouble_text = ["[Troubleshooting](woa:docs/troubleshooting.md)", "[故障排除](woa:docs/troubleshooting.md)"]
+m_trouble_meta = ["Black screens, blue screens and missing devices.", "黑屏、蓝屏和找不到设备。"]
+others = ["Other boards", "其他板子"]
+o_maker = ["From {maker}", "{maker} 的板子"]
+o_chip = ["With the {base}", "同样是 {base}"]
+o_all = ["All boards", "所有板子"]
+o_all_text = ["[Windows on Rockchip boards]({base}/windows/)", "[Rockchip 开发板上的 Windows]({base}/windows/)"]

@@ -7,6 +7,7 @@
   "boards": [
     {
       "name": "JLCLab (LCKFB) TaishanPi 3M",
+      "windows": "taishanpi-3m",
       "group": "Rockchip",
       "soc": "RK3576",
       "repo": "gahingwoo/edk2-rk3576",
@@ -23,6 +24,7 @@
     },
     {
       "name": "ArmSoM CM5-IO",
+      "windows": "armsom-cm5-io",
       "group": "Rockchip",
       "soc": "RK3576",
       "repo": "gahingwoo/edk2-rk3576",
@@ -39,6 +41,7 @@
     },
     {
       "name": "Radxa ROCK 4D",
+      "windows": "radxa-rock-4d",
       "group": "Rockchip",
       "soc": "RK3576",
       "repo": "gahingwoo/edk2-rk3576",
@@ -54,6 +57,7 @@
     },
     {
       "name": "JLCLab (LCKFB) TaishanPi 4M",
+      "windows": "taishanpi-4m",
       "group": "Rockchip",
       "soc": "RK3588",
       "repo": "gahingwoo/edk2-rk3588",
@@ -63,12 +67,13 @@
         "Windows 11"
       ],
       "assets": {
-        "eMMC": "^tspi-4m_UEFI_Release_.*tspi4m\\.[0-9]+\\.img$",
+        "eMMC": "^tspi-4m_UEFI_Release_[^-]*-[^-]*\\.img$",
         "eMMC update": "^tspi-4m_UEFI_Release_.*-from-lba34\\.img$"
       }
     },
     {
       "name": "JLCLab (LCKFB) TaishanPi 1M",
+      "windows": "taishanpi-1m",
       "group": "Rockchip",
       "soc": "RK3566",
       "repo": "gahingwoo/quartz64_uefi",

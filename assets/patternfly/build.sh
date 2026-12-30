@@ -16,7 +16,7 @@ PKG="$TMP/package"
   echo "/* Built by assets/patternfly/build.sh from @patternfly/patternfly $VERSION. Do not edit. */"
   cat "$PKG/patternfly-base.css"
   for c in Page/page Masthead/masthead Button/button Card/card Backdrop/backdrop Content/content \
-           DescriptionList/description-list Nav/nav JumpLinks/jump-links SkipToContent/skip-to-content \
+           DescriptionList/description-list Nav/nav JumpLinks/jump-links Alert/alert Breadcrumb/breadcrumb SkipToContent/skip-to-content \
            Table/table Table/table-grid Title/title ModalBox/modal-box; do
     cat "$PKG/components/$c.css"
   done

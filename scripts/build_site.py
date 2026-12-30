@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Render site/ from boards.json and the latest GitHub release of each repo.
+"""Render site/ from boards.json, windows.toml and the latest GitHub releases.
+
+The front page is made here, the pages below /windows/ in windows_pages.py.
+Both go into the frame of template.html.
 
 Python standard library only. Uses GITHUB_TOKEN when set. A missing release
 or a failed API call leaves the board without links; an invalid boards.json
@@ -14,6 +17,9 @@ import re
 import shutil
 import sys
 import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import windows_pages  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = os.environ.get("GITHUB_API_URL", "https://api.github.com")
@@ -47,6 +53,8 @@ def load_boards(path):
             fail("%s: repo must be owner/name" % where)
         if not isinstance(b.get("os", []), list):
             fail("%s: 'os' must be a list" % where)
+        if not re.fullmatch(r"[a-z0-9-]*", b.get("windows", "")):
+            fail("%s: 'windows' must be a slug of windows.toml" % where)
         assets = b.get("assets", {})
         if not isinstance(assets, dict):
             fail("%s: 'assets' must map storage to a regex" % where)
@@ -190,7 +198,9 @@ def board_row(b):
         version = '<span class="subtle">None yet</span>'
         downloads = '<span class="subtle">Not available</span>'
     notes = '<div class="subtle">%s</div>' % e(b["notes"]) if b.get("notes") else ""
-    os_line = '<div class="subtle">%s</div>' % e(", ".join(b["os"])) if b.get("os") else ""
+    systems = ['<a href="/windows/%s/">%s</a>' % (b["windows"], e(o)) if b.get("windows") and o.startswith("Windows") else e(o)
+               for o in b.get("os", [])]
+    os_line = '<div class="subtle">%s</div>' % ", ".join(systems) if systems else ""
     repo = '<div class="subtle">from <a href="%s">%s</a></div>' % (e(repo_url), e(b["repo"].split("/")[1]))
     return (
         '<tr class="pf-v6-c-table__tr">'
@@ -218,64 +228,136 @@ def jump_link(anchor, text):
     ) % (e(anchor), e(text))
 
 
-def render(groups, boards, now):
-    cards = []
-    links = [jump_link("about", "About")]
+def read(name):
+    with open(os.path.join(ROOT, "scripts", name), encoding="utf-8") as f:
+        return f.read()
+
+
+def shell(page, words, now):
+    """A whole document: the page in the frame of template.html, in its language."""
+    lang, path = page["lang"], page["path"]
+    i = windows_pages.LANGS.index(lang)
+    url = windows_pages.SITE + path
+    head = ['<link rel="canonical" href="%s">' % url]
+    langlink = ""
+    if page["alternates"]:
+        for code in windows_pages.LANGS:
+            head.append('<link rel="alternate" hreflang="%s" href="%s">' % (
+                windows_pages.HTML_LANG[code], windows_pages.SITE + page["alternates"][code]))
+        head.append('<link rel="alternate" hreflang="x-default" href="%s">' % (windows_pages.SITE + page["alternates"]["en"]))
+        other = windows_pages.LANGS[1 - i]
+        langlink = ('      <a class="pf-v6-c-button pf-m-link" href="%s" lang="%s" hreflang="%s"><span class="pf-v6-c-button__text">%s</span></a>\n' % (
+            page["alternates"][other], windows_pages.HTML_LANG[other], windows_pages.HTML_LANG[other], e(words["other_language"][i])))
+    for name, value in (("og:type", page.get("type", "website")), ("og:site_name", "SBC UEFI"),
+                        ("og:title", page["title"]), ("og:description", page["description"]), ("og:url", url),
+                        ("og:locale", ("en_US", "zh_CN")[i])):
+        head.append('<meta property="%s" content="%s">' % (name, e(value)))
+    head.append('<meta name="twitter:card" content="summary">')
+    head.append(page["head"])
+    current = ' pf-m-current" aria-current="page"'
+    # The mail address stays on the front page only.
+    contact = "" if page["current"] != "front" else '<a href="mailto:gahing@gahingwoo.com">gahing@gahingwoo.com</a><br>\n                  '
+    out = re.sub(r"\{\{t:(\w+)\}\}", lambda m: e(words[m[1]][i]), read("template.html"))
+    for key, value in (("lang", windows_pages.HTML_LANG[lang]), ("title", e(page["title"])), ("description", e(page["description"])),
+                       ("head", "\n".join(h for h in head if h)), ("base", windows_pages.BASE[lang]), ("langlink", langlink), ("contact", contact),
+                       ("cur:front", current if page["current"] == "front" else '"'),
+                       ("cur:windows", current if page["current"] == "windows" else '"'),
+                       ("jumplinks", "\n".join(jump_link(a, x) for a, x in page["jump"])),
+                       ("year", now.strftime("%Y")), ("dialogs", page.get("dialogs", "")), ("content", page["content"])):
+        out = out.replace("{{%s}}" % key, value)
+    return out.replace("{when}", now.strftime("%Y-%m-%d %H:%M UTC"))
+
+
+def front_page(groups, boards, windows):
+    cards, jump, dates = [], [("about", "About")], [str(windows["updated"])]
     for g in groups:
         rows = [board_row(b) for b in boards if b["group"] == g]
         if not rows:
             continue
-        links.append(jump_link(slug(g), g))
+        jump.append((slug(g), g))
         cards.append(
             '<div class="pf-v6-c-card" id="%s">'
             '<div class="pf-v6-c-card__title"><h2 class="pf-v6-c-card__title-text">%s</h2></div>'
-            '<div class="table-wrap"><table class="pf-v6-c-table pf-m-compact pf-m-grid-md boards" role="grid" aria-label="%s boards">'
+            '<div class="table-wrap"><table class="pf-v6-c-table pf-m-compact pf-m-grid-md boards" aria-label="%s boards">'
             '<thead class="pf-v6-c-table__thead"><tr class="pf-v6-c-table__tr">%s</tr></thead>'
             '<tbody class="pf-v6-c-table__tbody">%s</tbody></table></div></div>' % (
                 e(slug(g)), e(g), e(g),
                 "".join('<th class="pf-v6-c-table__th" scope="col">%s</th>' % h for h in HEADS),
                 "".join(rows)))
-    with open(os.path.join(ROOT, "scripts", "template.html"), encoding="utf-8") as f:
-        tpl = f.read()
-    for anchor, text in (("docs", "Docs"), ("installing", "Installing"), ("shared-modules", "Shared modules"),
-                         ("adding-a-board", "Adding a board")):
-        links.append(jump_link(anchor, text))
-    return (tpl.replace("{{boards}}", "\n".join(cards))
-               .replace("{{jumplinks}}", "\n".join(links))
-               .replace("{{dialogs}}", render_dialogs())
-               .replace("{{year}}", now.strftime("%Y"))
-               .replace("{{generated}}", now.strftime("%Y-%m-%d %H:%M UTC")))
+    for b in boards:
+        rel, _ = pick_release(b)
+        if rel:
+            dates.append((rel.get("published_at") or rel.get("created_at") or "")[:10])
+    jump += [("windows", "Windows"), ("docs", "Docs"), ("installing", "Installing"), ("shared-modules", "Shared modules"),
+             ("adding-a-board", "Adding a board")]
+    # The boards we do not have are linked here only, and on /windows/.
+    tried = [b for b in windows["boards"] if b["support"] == "try"]
+    links = ", ".join('<a href="/windows/%s/">%s</a>' % (b["slug"], e(b["title"])) for b in tried[:8])
+    content = (read("front.html").replace("{{boards}}", "\n".join(cards)).replace("{{windows_boards}}", links)
+               .replace("{{windows_rest}}", str(len(tried) - 8)).replace("{{windows_count}}", str(len(windows["boards"]))))
+    return {"lang": "en", "path": "/", "alternates": None, "title": "UEFI firmware and Windows 11 for Rockchip single board computers",
+            "description": "UEFI firmware (EDK2) for single board computers, maintained by gahingwoo: boards, latest releases and downloads, "
+                           "and Windows 11 on Rockchip RK3588, RK3576 and RK3566 boards.",
+            "content": content, "jump": jump, "current": "front", "dialogs": render_dialogs(), "date": max(dates),
+            "head": windows_pages.json_ld({"@type": "WebSite", "name": "SBC UEFI", "url": windows_pages.SITE + "/", "author": windows_pages.AUTHOR})}
+
+
+def sitemap(pages):
+    out = ['<?xml version="1.0" encoding="UTF-8"?>',
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+    for p in pages:
+        links = "".join('<xhtml:link rel="alternate" hreflang="%s" href="%s"/>' % (windows_pages.HTML_LANG[l], windows_pages.SITE + path)
+                        for l, path in (p["alternates"] or {}).items())
+        out.append("<url><loc>%s</loc><lastmod>%s</lastmod>%s</url>" % (windows_pages.SITE + p["path"], p["date"], links))
+    return "\n".join(out + ["</urlset>", ""])
+
+
+ROBOTS = "User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % windows_pages.SITE
+
+
+def render(groups, boards, windows, now, get=windows_pages.fetch):
+    """({file below site/: text}, what could not be read)."""
+    src = windows_pages.Sources(windows, pick_release, get)
+    pages = [front_page(groups, boards, windows)] + windows_pages.pages(windows, src, size)
+    out = {(p["path"] + "index.html").lstrip("/"): shell(p, windows["t"], now) for p in pages}
+    out["sitemap.xml"] = sitemap(pages)
+    out["robots.txt"] = ROBOTS
+    return out, src
 
 
 def main():
     groups, boards = load_boards(os.path.join(ROOT, "boards.json"))
+    windows = windows_pages.load()
     out = os.path.join(ROOT, "site")
     if os.path.isdir(out):
         shutil.rmtree(out)
     # Vendored PatternFly CSS and fonts, built by assets/patternfly/build.sh.
     shutil.copytree(os.path.join(ROOT, "assets", "patternfly"), os.path.join(out, "patternfly"),
                     ignore=shutil.ignore_patterns("build.sh", "package.json"))
-    page = render(groups, boards, datetime.datetime.now(datetime.timezone.utc))
-    if "--strict" in sys.argv and None in _cache.values():
-        sys.exit("error: no answer from GitHub for %s" % ", ".join(r for r, v in _cache.items() if v is None))
+    pages, src = render(groups, boards, windows, datetime.datetime.now(datetime.timezone.utc))
+    failed = [r for r, v in _cache.items() if v is None] + src.failed
+    if "--strict" in sys.argv and failed:
+        sys.exit("error: no answer from GitHub for %s" % ", ".join(failed))
     # Cache busting: each asset link carries a hash of the file, so a browser
     # or the CDN never pairs new markup with an old stylesheet.
-    for name, src in (("patternfly/patternfly-site.css", os.path.join(ROOT, "assets", "patternfly", "patternfly-site.css")),
-                      ("site.css", os.path.join(ROOT, "scripts", "site.css")),
-                      ("site.js", os.path.join(ROOT, "scripts", "site.js")),
-                      ("avatar.png", os.path.join(ROOT, "assets", "avatar.png")),
-                      ("apple-touch-icon.png", os.path.join(ROOT, "assets", "apple-touch-icon.png"))):
-        with open(src, "rb") as f:
-            v = hashlib.sha256(f.read()).hexdigest()[:8]
-        page = page.replace('"%s"' % name, '"%s?v=%s"' % (name, v))
-    with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
-        f.write(page)
-    for name in ("avatar.png", "apple-touch-icon.png"):
-        shutil.copyfile(os.path.join(ROOT, "assets", name), os.path.join(out, name))
-    for name in ("site.css", "site.js"):
-        shutil.copyfile(os.path.join(ROOT, "scripts", name), os.path.join(out, name))
+    assets = {"site.css": "scripts", "site.js": "scripts", "avatar.png": "assets", "apple-touch-icon.png": "assets"}
+    versions = {"patternfly/patternfly-site.css": os.path.join(ROOT, "assets", "patternfly", "patternfly-site.css")}
+    for name, folder in assets.items():
+        versions[name] = os.path.join(ROOT, folder, name)
+        shutil.copyfile(versions[name], os.path.join(out, name))
+    for name, path in versions.items():
+        with open(path, "rb") as f:
+            versions[name] = hashlib.sha256(f.read()).hexdigest()[:8]
+    for name, page in pages.items():
+        if name.endswith(".html"):
+            for asset, v in versions.items():
+                page = page.replace('"/%s"' % asset, '"/%s?v=%s"' % (asset, v))
+        path = os.path.join(out, name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(page)
     open(os.path.join(out, ".nojekyll"), "w").close()
-    print("wrote", os.path.join(out, "index.html"))
+    print("wrote %d pages to %s" % (sum(n.endswith(".html") for n in pages), out))
 
 
 if __name__ == "__main__":

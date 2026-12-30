@@ -18,9 +18,29 @@ come from the release; a new one needs no change here.
 Edit [boards.json](boards.json): one entry per board with its vendor group,
 SoC, firmware repository, status (`released` or `pre-release`, shown only while
 there is no release), OSes, docs
-link and one regex per storage that matches its image in the release assets.
-Preview locally with `python3 scripts/build_site.py`, then open
-`site/index.html`.
+link and one regex per storage that matches its image in the release assets. `windows`
+is the address of its Windows page.
+Preview locally with `python3 scripts/build_site.py`, then
+`python3 -m http.server -d site` and open <http://localhost:8000/>.
+
+## The Windows pages
+
+[/windows/](https://uefi.gahingwoo.com/windows/) and
+[/zh/windows/](https://uefi.gahingwoo.com/zh/windows/) have one page for each
+board, made from [windows.toml](windows.toml) (Python 3.11 or later).
+
+- **New release:** nothing to do. The page takes the newest release that has the
+  board's image; the NPU, the file size and the checksum come from it. A
+  `fallback` release is used when none has the image.
+- **New board:** one `[[boards]]` entry in windows.toml. The file explains the
+  fields.
+- **A board works:** change its `support` from `try` to `confirmed` (or
+  `supported`). For the boards we have, the table is woa-rockchip's
+  `docs/dev/status.toml`, read at every build.
+- **A text changed:** set `updated` to the day.
+
+`python3 tests/test_site.py --live` says where windows.toml and the releases or
+the woa-rockchip README differ. It runs every day.
 
 The page uses PatternFly 6. Only the components it uses are vendored, in
 `assets/patternfly/patternfly-site.css`, built by `sh assets/patternfly/build.sh`

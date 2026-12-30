@@ -348,3 +348,18 @@ a.foot-brand:hover .foot-name { color: var(--pf-t--global--text--color--link--ho
 /* A narrow window between the sidebar and the rail scrolls the table sideways
    rather than clipping the download column. */
 .table-wrap { overflow-x: auto; }
+
+/* ---- the pages below /windows/ ---- */
+.crumbs { margin-block-end: var(--pf-t--global--spacer--md); }
+.crumbs .pf-v6-c-breadcrumb__item { white-space: normal; }
+.table-wrap:not(:first-child) { margin-block-start: var(--pf-t--global--spacer--sm); }
+.card-lede + .kv { margin-block-start: var(--pf-t--global--spacer--lg); }
+.warn { margin-block: var(--pf-t--global--spacer--lg); max-width: 789px; }
+.steps { max-width: 789px; --pf-v6-c-content--FontSize: 1rem; }
+.steps li + li { margin-block-start: var(--pf-t--global--spacer--md); }
+.steps li p { margin-block: 0; }
+.steps pre { margin-block: var(--pf-t--global--spacer--sm); padding: var(--pf-t--global--spacer--sm) var(--pf-t--global--spacer--md); overflow-x: auto; }
+.pf-v6-c-card code { font-family: var(--pf-t--global--font--family--mono); font-size: 0.875em; }
+.sha { overflow-wrap: anywhere; }
+.card-action { margin-block-start: var(--pf-t--global--spacer--md); }
+.pf-v6-c-card__body strong { font-weight: 500; }
