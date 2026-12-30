@@ -407,17 +407,17 @@ def live():
         urls += [a["browser_download_url"] for _, a in win.fallback(fw["fallback"], fw["repo"], [
             (n, x.replace("{image}", n)) for n in win.files(b) for x in fw["fallback"]["files"]])[1]]
     bad += src.warnings
-    # The table of RK3588 boards in woa-rockchip's README: | name | chip | GPU | video | NPU | USB 2.0 | Ethernet |
-    readme = win.fetch("https://raw.githubusercontent.com/gahingwoo/woa-rockchip/main/README.md")
+    # The table of RK3588 boards in docs/other-boards.md of woa-rockchip: | name | chip | GPU | video | NPU | USB 2.0 | Ethernet |
+    readme = win.fetch("https://raw.githubusercontent.com/gahingwoo/woa-rockchip/main/docs/other-boards.md")
     ours = {b["name"]: b for b in WINDOWS["boards"] if not b.get("status")}
     rows = {r[0]: r for r in ([c.strip() for c in line.strip("| \n").split("|")] for line in readme.splitlines()) if len(r) == 7 and r[1].startswith("RK3588")}
     ethernet = {"gmac": "worproject's driver", "pcie": "the network chip maker's driver", "none": "no port"}
     for name in sorted(set(rows) ^ set(ours)):
-        bad.append("%s is only in %s" % (name, "the README of woa-rockchip" if name in rows else "windows.toml"))
+        bad.append("%s is only in %s" % (name, "docs/other-boards.md of woa-rockchip" if name in rows else "windows.toml"))
     for name in set(rows) & set(ours):
         b, r = ours[name], rows[name]
         if (r[1], r[4], r[6]) != (b["chip"], "driver" if "npu_mhz" in b else "-", ethernet[b["ethernet"]]):
-            bad.append("%s: windows.toml and the README of woa-rockchip differ: %s" % (name, r))
+            bad.append("%s: windows.toml and docs/other-boards.md of woa-rockchip differ: %s" % (name, r))
     urls = sorted(set(urls))
     with ThreadPoolExecutor(8) as pool:
         bad += ["%s: %s" % (u, a) for u, a in zip(urls, pool.map(answers, urls)) if a != 200]
