@@ -181,6 +181,7 @@ npu_mhz = 1000
 ethernet = "gmac"
 install = "tspi4m"
 notes = [
+  ["The firmware is [our fork of edk2-rk3588](https://github.com/gahingwoo/edk2-rk3588), based on [edk2-porting/edk2-rk3588](https://github.com/edk2-porting/edk2-rk3588), which does not have this board. Every release of the fork has its image: [latest release](https://github.com/gahingwoo/edk2-rk3588/releases/latest).", "固件是[我们的 edk2-rk3588 分支](https://github.com/gahingwoo/edk2-rk3588)，基于 [edk2-porting/edk2-rk3588](https://github.com/edk2-porting/edk2-rk3588)，后者没有这块板子。分支的每个版本里都有它的映像：[最新版本](https://github.com/gahingwoo/edk2-rk3588/releases/latest)。"],
   ["The board we test RK3588 drivers on. Most tests ran on Windows 11 26H2, build 26300.", "我们用这块板测试 RK3588 的驱动，大部分测试在 Windows 11 26H2（26300）上进行。"],
   ["*NPU Clock* is 1 GHz by default on this board; 750 MHz runs cooler.", "这块板的 *NPU Clock* 默认是 1 GHz；选 750 MHz 温度更低。"],
   ["*eMMC HS200 in Windows (experimental)* makes the eMMC about three times as fast. It is off by default: back up first.", "*eMMC HS200 in Windows (experimental)* 让 eMMC 的速度达到原来的三倍左右。默认关闭，打开前先备份。"],
@@ -571,7 +572,7 @@ nav_open = ["Site navigation", "网站导航"]
 theme = ["Toggle light and dark theme", "切换浅色和深色"]
 on_page = ["On this page", "本页内容"]
 pages = ["Pages", "页面"]
-boards = ["Boards", "固件列表（英文）"]
+boards = ["Boards", "固件列表"]
 windows_nav = ["Windows on Rockchip", "Rockchip 板子跑 Windows"]
 docs = ["Docs", "文档（英文）"]
 flashing = ["Flashing", "刷写"]
@@ -580,8 +581,8 @@ elsewhere = ["Elsewhere", "其他网站"]
 author = ["Author", "作者"]
 blog = ["Blog", "博客"]
 this_site = ["This site", "本站"]
-installing = ["Installing", "安装（英文）"]
-adding = ["Adding a board", "增加板子（英文）"]
+installing = ["Installing", "安装"]
+adding = ["Adding a board", "增加板子"]
 foot_about = ["Auckland, New Zealand. Firmware for Arm boards, and the parts of Linux that talk to hardware.", "新西兰奥克兰。做 Arm 板子的固件，以及 Linux 里和硬件打交道的部分。"]
 foot_bugs = ["Bug reports go to the board's firmware repository.", "问题请提到板子对应的固件仓库。"]
 site_info = ["Site information", "网站信息"]

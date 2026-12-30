@@ -51,6 +51,9 @@ def load_boards(path):
             fail("%s: status must be one of %s" % (where, ", ".join(STATUSES)))
         if not re.fullmatch(r"[\w.-]+/[\w.-]+", b["repo"]):
             fail("%s: repo must be owner/name" % where)
+        notes = b.get("notes")
+        if notes is not None and not (isinstance(notes, list) and len(notes) == 2 and all(isinstance(x, str) and x for x in notes)):
+            fail('%s: "notes" is ["English", "Chinese"]' % where)
         if not isinstance(b.get("os", []), list):
             fail("%s: 'os' must be a list" % where)
         if not re.fullmatch(r"[a-z0-9-]*", b.get("windows", "")):
@@ -144,27 +147,32 @@ def sums_dialog(rel, asset):
     return _sums[url][0]
 
 
-def render_dialogs():
-    out = []
+def render_dialogs(p):
+    """The checksum dialogs of the releases shown so far, in the page's language."""
+    t, out = p.t, []
     for url, (did, rel, text) in _sums.items():
         repo = rel["html_url"].split("/")[4]
         out.append(
             '<div class="pf-v6-c-backdrop dialog-backdrop" id="%s" hidden><div class="pf-v6-l-bullseye">'
             '<div class="pf-v6-c-modal-box pf-m-md" role="dialog" aria-modal="true" aria-labelledby="%s-title">'
-            '<div class="pf-v6-c-modal-box__close"><button class="pf-v6-c-button pf-m-plain" type="button" data-dialog-close aria-label="Close">'
+            '<div class="pf-v6-c-modal-box__close"><button class="pf-v6-c-button pf-m-plain" type="button" data-dialog-close aria-label="%s">'
             '<span class="pf-v6-c-button__icon"><svg class="pf-v6-svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" role="img" width="1em" height="1em"><path d="M17.8 16.2 11.59 10l6.21-6.21c.42-.46.39-1.17-.07-1.59-.43-.4-1.09-.4-1.52 0l-6.2 6.2-6.22-6.19c-.44-.44-1.15-.44-1.59 0-.44.44-.44 1.15 0 1.59l6.2 6.21-6.2 6.2c-.42.46-.39 1.17.07 1.59.43.4 1.09.4 1.52 0L10 11.59l6.2 6.2c.44.44 1.15.44 1.59 0 .44-.45.44-1.16 0-1.6Z"/></svg></span></button></div>'
-            '<header class="pf-v6-c-modal-box__header"><h1 class="pf-v6-c-modal-box__title" id="%s-title">Checksums</h1>'
-            '<div class="pf-v6-c-modal-box__description">SHA-256 of every file in %s %s. Compare with <code>sha256sum</code> after downloading.</div></header>'
+            '<header class="pf-v6-c-modal-box__header"><h1 class="pf-v6-c-modal-box__title" id="%s-title">%s</h1>'
+            '<div class="pf-v6-c-modal-box__description">%s</div></header>'
             '<div class="pf-v6-c-modal-box__body"><pre class="sums" tabindex="0">%s</pre></div>'
             '<footer class="pf-v6-c-modal-box__footer">'
-            '<a class="pf-v6-c-button pf-m-primary" href="%s"><span class="pf-v6-c-button__text">Download SHA256SUMS.txt</span></a>'
-            '<button class="pf-v6-c-button pf-m-link" type="button" data-copy><span class="pf-v6-c-button__text">Copy</span></button>'
+            '<a class="pf-v6-c-button pf-m-primary" href="%s"><span class="pf-v6-c-button__text">%s</span></a>'
+            '<button class="pf-v6-c-button pf-m-link" type="button" data-copy data-copied="%s"><span class="pf-v6-c-button__text">%s</span></button>'
             '</footer></div></div></div>' % (
-                did, did, did, e(repo), e(rel["tag_name"]), e(text.rstrip()), e(url)))
+                did, did, e(t("dlg_close")), did, e(t("dlg_title")),
+                p.md(t("dlg_description", repo=repo, tag=rel["tag_name"])), e(text.rstrip()), e(url),
+                e(t("dlg_download")), e(t("dlg_copied")), e(t("dlg_copy"))))
     return "\n".join(out)
 
 
-def board_row(b):
+def board_row(b, p):
+    """The five cells of the board's row in the language of `p`."""
+    t = p.t
     rel, found = pick_release(b)
     repo_url = "https://github.com/" + b["repo"]
     if b.get("branch"):
@@ -175,45 +183,38 @@ def board_row(b):
     # From the release itself, so that nothing has to be changed by hand when
     # a board gets its first full one; boards.json only when there is none.
     done = not rel.get("prerelease") if rel else b["status"] == "released"
-    status = "Released" if done else "Pre-release"
+    status = t("st_released" if done else "st_pre")
     if rel:
         date = rel.get("published_at") or rel.get("created_at") or ""
         version = '<a href="%s">%s</a><div class="subtle">%s%s</div>' % (
             e(rel["html_url"]), e(rel["tag_name"]), e(date[:10]),
-            '</div><div class="subtle">pre-release' if rel.get("prerelease") else "")
+            '</div><div class="subtle">%s' % e(t("pre_release")) if rel.get("prerelease") else "")
         links = "".join(
-            '<li><a href="%s" title="%s">%s image</a> <span class="subtle">%s</span></li>' % (
-                e(a["browser_download_url"]), e(a["name"]), e(storage), size(a["size"]))
+            '<li><a href="%s" title="%s">%s</a> <span class="subtle">%s</span></li>' % (
+                e(a["browser_download_url"]), e(a["name"]), e(p.x(p.d["storage"][storage])), size(a["size"]))
             for storage, a in found)
         sums = [a for a in rel.get("assets", []) if a["name"] == "SHA256SUMS.txt"]
         if sums:
             did = sums_dialog(rel, sums[0])
             if did:
                 links += ('<li><button class="pf-v6-c-button pf-m-link pf-m-inline" type="button" '
-                          'data-dialog-open="%s"><span class="pf-v6-c-button__text">Checksums</span></button></li>' % did)
+                          'data-dialog-open="%s"><span class="pf-v6-c-button__text">%s</span></button></li>' % (did, e(t("checksums"))))
             else:
-                links += '<li><a href="%s">Checksums</a></li>' % e(sums[0]["browser_download_url"])
+                links += '<li><a href="%s">%s</a></li>' % (e(sums[0]["browser_download_url"]), e(t("checksums")))
         downloads = '<ul class="downloads">%s</ul>' % links
     else:
-        version = '<span class="subtle">None yet</span>'
-        downloads = '<span class="subtle">Not available</span>'
-    notes = '<div class="subtle">%s</div>' % e(b["notes"]) if b.get("notes") else ""
-    systems = ['<a href="/windows/%s/">%s</a>' % (b["windows"], e(o)) if b.get("windows") and o.startswith("Windows") else e(o)
+        version = '<span class="subtle">%s</span>' % e(t("no_release"))
+        downloads = '<span class="subtle">%s</span>' % e(t("no_download"))
+    notes = '<div class="subtle">%s</div>' % p.md(p.x(b["notes"])) if b.get("notes") else ""
+    systems = ['<a href="%s/windows/%s/">%s</a>' % (windows_pages.BASE[p.lang], b["windows"], e(o)) if b.get("windows") and o.startswith("Windows") else e(o)
                for o in b.get("os", [])]
     os_line = '<div class="subtle">%s</div>' % ", ".join(systems) if systems else ""
-    repo = '<div class="subtle">from <a href="%s">%s</a></div>' % (e(repo_url), e(b["repo"].split("/")[1]))
-    return (
-        '<tr class="pf-v6-c-table__tr">'
-        '<td class="pf-v6-c-table__td" data-label="Board">%s%s</td>'
-        '<td class="pf-v6-c-table__td nowrap" data-label="SoC">%s</td>'
-        '<td class="pf-v6-c-table__td" data-label="Status">%s%s</td>'
-        '<td class="pf-v6-c-table__td nowrap" data-label="Release">%s%s</td>'
-        '<td class="pf-v6-c-table__td" data-label="Download">%s</td>'
-        "</tr>"
-    ) % (name, notes, e(b["soc"]), status, os_line, version, repo, downloads)
+    repo = '<div class="subtle">%s</div>' % p.md(t("from_repo", repo="[%s](%s)" % (b["repo"].split("/")[1], repo_url)))
+    return [name + notes, e(b["soc"]), status + os_line, version + repo, downloads]
 
 
-HEADS = ("Board", "SoC", "Status", "Release", "Download")
+HEADS = ("c_board", "h_soc", "c_state", "h_release", "h_download")
+WIDTHS = (25, 10, 17, 18, 30)
 
 
 def slug(s):
@@ -238,7 +239,9 @@ def shell(page, words, now):
     lang, path = page["lang"], page["path"]
     i = windows_pages.LANGS.index(lang)
     url = windows_pages.SITE + path
-    head = ['<link rel="canonical" href="%s">' % url]
+    head = [] if page.get("noindex") else ['<link rel="canonical" href="%s">' % url]
+    if page.get("noindex"):
+        head.append('<meta name="robots" content="noindex">')
     langlink = ""
     if page["alternates"]:
         for code in windows_pages.LANGS:
@@ -251,7 +254,8 @@ def shell(page, words, now):
     for name, value in (("og:type", page.get("type", "website")), ("og:site_name", "SBC UEFI"),
                         ("og:title", page["title"]), ("og:description", page["description"]), ("og:url", url),
                         ("og:locale", ("en_US", "zh_CN")[i])):
-        head.append('<meta property="%s" content="%s">' % (name, e(value)))
+        if not (page.get("noindex") and name == "og:url"):
+            head.append('<meta property="%s" content="%s">' % (name, e(value)))
     head.append('<meta name="twitter:card" content="summary">')
     head.append(page["head"])
     current = ' pf-m-current" aria-current="page"'
@@ -265,41 +269,70 @@ def shell(page, words, now):
                        ("jumplinks", "\n".join(jump_link(a, x) for a, x in page["jump"])),
                        ("year", now.strftime("%Y")), ("dialogs", page.get("dialogs", "")), ("content", page["content"])):
         out = out.replace("{{%s}}" % key, value)
+    if page.get("norail"):
+        out = re.sub(r'<aside class="page-rail">.*?</aside>', "", out, flags=re.S)
     return out.replace("{when}", now.strftime("%Y-%m-%d %H:%M UTC"))
 
 
-def front_page(groups, boards, windows):
-    cards, jump, dates = [], [("about", "About")], [str(windows["updated"])]
+def front_page(p, groups, boards, windows):
+    """The page at / or /zh/: the boards of boards.json, each with its newest release."""
+    t, d, lang = p.t, p.d, p.lang
+    base = windows_pages.BASE[lang]
+    dates = [str(windows["updated"])]
+    p.card("about", t("about"), p.lede(t("about_1"), t("about_2")))
     for g in groups:
-        rows = [board_row(b) for b in boards if b["group"] == g]
+        rows = [board_row(b, p) for b in boards if b["group"] == g]
         if not rows:
             continue
-        jump.append((slug(g), g))
-        cards.append(
-            '<div class="pf-v6-c-card" id="%s">'
-            '<div class="pf-v6-c-card__title"><h2 class="pf-v6-c-card__title-text">%s</h2></div>'
-            '<div class="table-wrap"><table class="pf-v6-c-table pf-m-compact pf-m-grid-md boards" aria-label="%s boards">'
-            '<thead class="pf-v6-c-table__thead"><tr class="pf-v6-c-table__tr">%s</tr></thead>'
-            '<tbody class="pf-v6-c-table__tbody">%s</tbody></table></div></div>' % (
-                e(slug(g)), e(g), e(g),
-                "".join('<th class="pf-v6-c-table__th" scope="col">%s</th>' % h for h in HEADS),
-                "".join(rows)))
+        if "g_" + slug(g) not in d["t"]:
+            sys.exit("texts.toml: no group name g_%s" % slug(g))
+        name = t("g_" + slug(g))
+        p.card(slug(g), name, table=p.table(t("boards_of", group=name), [t(h) for h in HEADS], rows, WIDTHS))
     for b in boards:
         rel, _ = pick_release(b)
         if rel:
             dates.append((rel.get("published_at") or rel.get("created_at") or "")[:10])
-    jump += [("windows", "Windows"), ("docs", "Docs"), ("installing", "Installing"), ("shared-modules", "Shared modules"),
-             ("adding-a-board", "Adding a board")]
     # The boards we do not have are linked here only, and on /windows/.
     tried = [b for b in windows["boards"] if b["support"] == "try"]
-    links = ", ".join('<a href="/windows/%s/">%s</a>' % (b["slug"], e(b["title"])) for b in tried[:8])
-    content = (read("front.html").replace("{{boards}}", "\n".join(cards)).replace("{{windows_boards}}", links)
-               .replace("{{windows_rest}}", str(len(tried) - 8)).replace("{{windows_count}}", str(len(windows["boards"]))))
-    return {"lang": "en", "path": "/", "alternates": None, "title": "UEFI firmware and Windows 11 for Rockchip single board computers",
-            "description": "UEFI firmware (EDK2) for single board computers, maintained by gahingwoo: boards, latest releases and downloads, "
-                           "and Windows 11 on Rockchip RK3588, RK3576 and RK3566 boards.",
-            "content": content, "jump": jump, "current": "front", "dialogs": render_dialogs(), "date": max(dates),
-            "head": windows_pages.json_ld({"@type": "WebSite", "name": "SBC UEFI", "url": windows_pages.SITE + "/", "author": windows_pages.AUTHOR})}
+    names = t("list").join("[%s](/windows/%s/)" % (b["title"], b["slug"]) for b in tried[:8])
+    p.card("windows", t("win_title"), p.lede(t("win_1", count=len(windows["boards"])),
+                                            t("win_2", list=names, rest=len(tried) - 8)), short=t("win_jump"))
+    p.card("docs", t("docs_title"), p.kv([
+        (t("d_rk3576"), p.md("[edk2-rk3576/docs](https://github.com/gahingwoo/edk2-rk3576/tree/main/docs)"), p.md(t("d_rk3576_meta"))),
+        (t("d_tspi1m"), p.md("[quartz64_uefi](https://github.com/gahingwoo/quartz64_uefi/blob/tspi1m-v2/docs/taishanpi-1m.md)"), p.md(t("d_tspi1m_meta"))),
+        (t("d_webflash"), p.md("[edk2-webflash](https://github.com/gahingwoo/edk2-webflash)"), p.md(t("d_webflash_meta"))),
+        (t("d_maskrom"), p.md("[maskrom-studio](https://github.com/gahingwoo/maskrom-studio)"), p.md(t("d_maskrom_meta"))),
+    ]))
+    p.card("installing", t("installing_title"), p.kv([
+        (t("i_browser"), p.md("[flash.gahingwoo.com](https://flash.gahingwoo.com)"), p.md(t("i_browser_meta"))),
+        (t("i_desktop"), p.md("[Maskrom Studio](https://github.com/gahingwoo/maskrom-studio)"), p.md(t("i_desktop_meta"))),
+        (t("i_hand"), p.md(t("i_hand_text")), None),
+    ]))
+    p.card("shared-modules", t("shared_title"), p.lede(t("shared_text")))
+    p.card("adding-a-board", t("adding_title"), p.lede(t("adding_text")))
+    head = ('<div class="page-head"><h1 class="page-title" id="page-title">%s <span class="subtitle">%s</span></h1>%s</div>'
+            '<div class="cards">\n%s\n</div>' % (
+                e(t("front_h1")), e(t("front_sub")), p.button("https://flash.gahingwoo.com", t("flash_browser")), "\n".join(p.cards)))
+    return {"lang": lang, "path": base + "/", "alternates": {l: windows_pages.BASE[l] + "/" for l in windows_pages.LANGS},
+            "title": t("front_title"), "description": t("front_description"),
+            "content": head, "jump": p.jump, "current": "front", "dialogs": render_dialogs(p), "date": max(dates),
+            "head": windows_pages.json_ld({"@type": "WebSite", "name": "SBC UEFI", "url": windows_pages.SITE + base + "/",
+                                           "inLanguage": windows_pages.HTML_LANG[lang], "author": windows_pages.AUTHOR})}
+
+
+def not_found_page(d, size):
+    """404.html: GitHub Pages serves one file for every missing address, so it holds both languages and site.js shows one."""
+    sections = []
+    for lang in windows_pages.LANGS:
+        p, base = windows_pages.Page(d, lang, size), windows_pages.BASE[lang]
+        sections.append(
+            '<section lang="%s" data-notfound="%s"><div class="page-head"><h1 class="page-title">%s</h1></div><div class="cards"><div class="pf-v6-c-card">'
+            '<div class="pf-v6-c-card__body"><p class="card-lede">%s</p><p class="card-action">%s %s</p></div></div></div></section>' % (
+                windows_pages.HTML_LANG[lang], lang, e(p.t("nf_title")), e(p.t("nf_text")),
+                p.button(base + "/", p.t("nf_boards")), p.button(base + "/windows/", p.t("nf_windows"))))
+    en, zh = d["t"]["nf_title"]
+    return {"lang": "en", "path": "/404.html", "alternates": None, "title": "%s | %s" % (en, zh), "description": en,
+            "content": "\n".join(sections), "jump": [], "current": "", "date": "", "head": "", "noindex": True, "norail": True}
 
 
 def sitemap(pages):
@@ -318,8 +351,10 @@ ROBOTS = "User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % windows_pages.
 def render(groups, boards, windows, now, get=windows_pages.fetch):
     """({file below site/: text}, what could not be read)."""
     src = windows_pages.Sources(windows, pick_release, get)
-    pages = [front_page(groups, boards, windows)] + windows_pages.pages(windows, src, size)
+    pages = [front_page(windows_pages.Page(windows, lang, size), groups, boards, windows) for lang in windows_pages.LANGS]
+    pages += windows_pages.pages(windows, src, size)
     out = {(p["path"] + "index.html").lstrip("/"): shell(p, windows["t"], now) for p in pages}
+    out["404.html"] = shell(not_found_page(windows, size), windows["t"], now)
     out["sitemap.xml"] = sitemap(pages)
     out["robots.txt"] = ROBOTS
     return out, src

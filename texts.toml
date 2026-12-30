@@ -1,0 +1,83 @@
+# The texts of the front page, the checksums dialog and the 404 page, and the
+# names of the files a board can be written to. Every text is
+# ["English", "Chinese"]; the texts of the Windows pages are in windows.toml.
+# A text with {name} has it in both languages. In a text, [words](link),
+# `code` and **bold** work; a link that starts with / leaves the language to
+# the page it is on: [Windows](/windows/) is /zh/windows/ on a Chinese page.
+# tests/test_site.py fails when a text is missing in one language, has other
+# {names} in the two, or reads the same in both without being listed in `same`.
+
+# Texts that are the same in both languages, because they are names.
+same = ["h_soc", "g_rockchip", "g_amlogic", "g_allwinner"]
+
+[t]
+front_title = ["UEFI firmware and Windows 11 for Rockchip single board computers", "Rockchip 开发板的 UEFI 固件和 Windows 11"]
+front_description = ["UEFI firmware (EDK2) for single board computers, maintained by gahingwoo: boards, latest releases and downloads, and Windows 11 on Rockchip RK3588, RK3576 and RK3566 boards.", "gahingwoo 维护的开发板 UEFI 固件（EDK2）：板子列表、最新版本和下载，以及 RK3588、RK3576、RK3566 开发板上的 Windows 11。"]
+front_h1 = ["UEFI firmware", "UEFI 固件"]
+front_sub = ["for single board computers, maintained by gahingwoo", "开发板用，由 gahingwoo 维护"]
+about = ["About", "关于"]
+about_1 = ["EDK2 UEFI ports for Arm boards, written and maintained by [Ga Hing Woo (Jiaxing Hu)](https://gahingwoo.com). Each board boots like a PC: a setup screen, a boot menu, and standard OS installers from a USB stick.", "Arm 开发板的 EDK2 UEFI 移植，由 [Ga Hing Woo (Jiaxing Hu)](https://gahingwoo.com) 编写和维护。每块板子都像 PC 一样启动：有设置界面和启动菜单，可以从 U 盘运行标准的系统安装程序。"]
+about_2 = ["This is not a list of every board that can run UEFI. It lists the boards I have ported myself, with their state and the newest image from each firmware repository. Many other boards have UEFI from other projects, such as [edk2-rk3588](https://github.com/edk2-porting/edk2-rk3588) for RK3588 boards; [my images of it for Windows](/windows/) cover those boards too.", "这里不是所有能运行 UEFI 的板子的清单，只列出我自己移植的板子，以及它们的状态和各固件仓库里最新的映像。很多其他板子有别的项目做的 UEFI，比如 RK3588 板子可以用 [edk2-rk3588](https://github.com/edk2-porting/edk2-rk3588)；[我基于它做的、可用于 Windows 的映像](/windows/)也覆盖这些板子。"]
+boards_of = ["{group} boards", "{group} 板子"]
+g_rockchip = ["Rockchip", "Rockchip"]
+g_amlogic = ["Amlogic", "Amlogic"]
+g_allwinner = ["Allwinner", "Allwinner"]
+h_soc = ["SoC", "SoC"]
+h_release = ["Release", "版本"]
+h_download = ["Download", "下载"]
+st_released = ["Released", "已发布"]
+st_pre = ["Pre-release", "预发布"]
+pre_release = ["pre-release", "预发布"]
+no_release = ["None yet", "还没有"]
+no_download = ["Not available", "暂无下载"]
+from_repo = ["from {repo}", "来自 {repo}"]
+checksums = ["Checksums", "校验和"]
+win_title = ["Windows 11 on Rockchip boards", "在 Rockchip 开发板上运行 Windows 11"]
+win_jump = ["Windows", "Windows"]
+win_1 = ["{count} boards with RK3588, RK3576 or RK3566 have firmware and Windows 11 drivers for the Mali GPU, most also for the video decoder and the NPU. [All boards and what to expect on them](/windows/).", "{count} 块 RK3588、RK3576 或 RK3566 开发板有固件和 Mali 显卡的 Windows 11 驱动，大多数还有视频解码和 NPU 的驱动。[所有板子和各自大概能用什么](/windows/)。"]
+win_2 = ["A user runs it on the [Orange Pi 5 Pro](/windows/orange-pi-5-pro/). Other RK3588 boards that you can try: {list} and [{rest} more](/windows/#rk3588).", "有用户在 [Orange Pi 5 Pro](/windows/orange-pi-5-pro/) 上运行过。其他可以试的 RK3588 板子：{list}，以及[另外 {rest} 块](/windows/#rk3588)。"]
+win_and = [" and ", "，以及"]
+docs_title = ["Docs", "文档（英文）"]
+d_rk3576 = ["RK3576 boards", "RK3576 板子"]
+d_rk3576_meta = ["TaishanPi 3M, CM5-IO and ROCK 4D: installing, settings, Windows, Linux and Armbian.", "TaishanPi 3M、CM5-IO 和 ROCK 4D：安装、设置、Windows、Linux 和 Armbian。"]
+d_tspi1m = ["TaishanPi 1M", "TaishanPi 1M"]
+d_tspi1m_meta = ["The board page: installing, Windows, and Armbian through Armbian's own U-Boot.", "这块板子的页面：安装、Windows，以及通过 Armbian 自带的 U-Boot 运行 Armbian。"]
+d_webflash = ["EDK2 Webflash", "EDK2 Webflash"]
+d_webflash_meta = ["How to use it and how it works.", "怎么用，以及它怎么工作。"]
+d_maskrom = ["Maskrom Studio", "Maskrom Studio"]
+d_maskrom_meta = ["Supported boards, status and install.", "支持的板子、状态和安装。"]
+installing_title = ["Installing", "安装"]
+i_browser = ["In a browser", "在浏览器里"]
+i_browser_meta = ["Writes the firmware over USB in MaskROM mode.", "在 MaskROM 模式下通过 USB 写入固件。"]
+i_desktop = ["On the desktop", "在电脑上"]
+i_desktop_meta = ["Writes the firmware, installs Windows, or restores Armbian or the factory image.", "写入固件、安装 Windows，或者恢复 Armbian 或出厂映像。"]
+i_hand = ["By hand", "手动"]
+i_hand_text = ["Each board's documentation lists the steps for its storage.", "每块板子的文档里有对应存储介质的步骤。"]
+shared_title = ["Shared modules", "共用模块"]
+shared_text = ["[edk2-extras](https://github.com/gahingwoo/edk2-extras) holds the parts that do not depend on the board: the on-screen keyboard, the Simplified Chinese font and touch input.", "[edk2-extras](https://github.com/gahingwoo/edk2-extras) 放着和板子无关的部分：屏幕键盘、简体中文字体和触摸输入。"]
+adding_title = ["Adding a board", "增加板子"]
+adding_text = ["Open an [issue](https://github.com/gahingwoo/sbc-uefi/issues) with the board name, SoC and a link to its schematics or device tree. Boards with a device tree in mainline Linux are the easiest to support.", "在 [issue](https://github.com/gahingwoo/sbc-uefi/issues) 里写上板子名称、SoC，以及原理图或设备树的链接。主线 Linux 里已有设备树的板子最容易支持。"]
+
+# The checksums dialog; the button's two words are also read by site.js.
+dlg_title = ["Checksums", "校验和"]
+dlg_description = ["SHA-256 of every file in {repo} {tag}. Compare with `sha256sum` after downloading.", "{repo} {tag} 里每个文件的 SHA-256。下载后用 `sha256sum` 对比。"]
+dlg_download = ["Download SHA256SUMS.txt", "下载 SHA256SUMS.txt"]
+dlg_copy = ["Copy", "复制"]
+dlg_copied = ["Copied", "已复制"]
+dlg_close = ["Close", "关闭"]
+
+# The 404 page. It is one file for both languages; site.js shows the one that
+# matches the address, or else the browser's language.
+nf_title = ["Page not found", "找不到这个页面"]
+nf_text = ["There is no page at this address. It may have moved, or the address has a typo.", "这个地址上没有页面。可能页面搬走了，或者地址写错了。"]
+nf_boards = ["Boards", "固件列表"]
+nf_windows = ["Windows on Rockchip boards", "Rockchip 开发板上的 Windows"]
+
+# The names of the files a board can be written to, as `assets` in boards.json
+# calls them: the label of the download link.
+[storage]
+"eMMC" = ["eMMC image", "eMMC 映像"]
+"eMMC update" = ["eMMC update image", "eMMC 更新映像"]
+"SD card" = ["SD card image", "SD 卡映像"]
+"SD card or eMMC" = ["SD card or eMMC image", "SD 卡或 eMMC 映像"]
+"SPI flash" = ["SPI flash image", "SPI flash 映像"]

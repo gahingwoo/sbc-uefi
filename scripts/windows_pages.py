@@ -48,8 +48,19 @@ def load(path=os.path.join(ROOT, "windows.toml")):
         if not (isinstance(x, list) and len(x) == 2 and all(isinstance(s, str) and s for s in x)):
             bad("%s: needs [\"English\", \"Chinese\"]" % where)
 
+    # The texts of the front page and the rest, in their own file.
+    with open(os.path.join(os.path.dirname(path), "texts.toml"), "rb") as f:
+        more = tomllib.load(f)
+    for k in more["t"]:
+        if k in d["t"]:
+            bad("t.%s is in windows.toml and in texts.toml" % k)
+    d["t"].update(more["t"])
+    d["same"] = more["same"]
+    d["storage"] = more["storage"]
     for k, v in d["t"].items():
         pair(v, "t." + k)
+    for k, v in d["storage"].items():
+        pair(v, "storage." + k)
     seen = set()
     for b in d["boards"]:
         where = b.get("slug") or b.get("name") or "a board"
@@ -233,6 +244,8 @@ class Page:
 
     def link(self, target):
         """A link target of a text: a prefix of windows.toml, a page of woa-rockchip's docs, or a plain one."""
+        if target.startswith("/"):
+            return BASE[self.lang] + target
         prefix, _, rest = target.partition(":")
         if prefix in self.d["prefixes"]:
             if self.lang == "zh" and rest.endswith(".md") and not rest.endswith(".zh-CN.md"):
@@ -261,20 +274,21 @@ class Page:
                 e(term), text, '<span class="meta">%s</span>' % meta if meta else "")
             for term, text, meta in rows)
 
-    def table(self, label, heads, rows, keep=0):
-        """The first `keep` columns stay on one line where the text is short."""
-        cells = "".join('<th class="pf-v6-c-table__th pf-m-wrap" scope="col">%s</th>' % e(h) for h in heads)
+    def table(self, label, heads, rows, widths):
+        """`widths`: the share of each column in percent, from md up (the stacked layout has none)."""
+        assert len(widths) == len(heads) and sum(widths) == 100, label
+        cells = "".join('<th class="pf-v6-c-table__th pf-m-wrap" scope="col" style="width:%d%%">%s</th>' % (w, e(h))
+                        for h, w in zip(heads, widths))
         # The div keeps text and links together: below md each cell is a grid.
         body = "".join('<tr class="pf-v6-c-table__tr">%s</tr>' % "".join(
-            '<td class="pf-v6-c-table__td%s" data-label="%s"><div>%s</div></td>' % (
-                " nowrap" if i < keep and len(c) <= 16 else "", e(h), c or "-") for i, (h, c) in enumerate(zip(heads, r)))
+            '<td class="pf-v6-c-table__td" data-label="%s"><div>%s</div></td>' % (e(h), c or "-") for h, c in zip(heads, r))
             for r in rows)
         return ('<div class="table-wrap"><table class="pf-v6-c-table pf-m-compact pf-m-grid-md boards" aria-label="%s">'
                 '<thead class="pf-v6-c-table__thead"><tr class="pf-v6-c-table__tr">%s</tr></thead>'
                 '<tbody class="pf-v6-c-table__tbody">%s</tbody></table></div>' % (e(label), cells, body))
 
-    def card(self, anchor, title, body="", table=""):
-        self.jump.append((anchor, title))
+    def card(self, anchor, title, body="", table="", short=None):
+        self.jump.append((anchor, short or title))
         self.cards.append(
             '<div class="pf-v6-c-card" id="%s"><div class="pf-v6-c-card__title"><h2 class="pf-v6-c-card__title-text">%s</h2></div>'
             '%s%s</div>' % (anchor, e(title), '<div class="pf-v6-c-card__body">%s</div>' % body if body else "", table))
@@ -429,7 +443,7 @@ def board_page(d, b, f, status, drv, lang, size):
     rows = parts_ours(p, b, f, status) if ours else parts_other(p, b, f)
     lede = t("works_lede") if ours else t("expect_lede_confirmed" if b["support"] == "confirmed" else "expect_lede")
     title = t("works" if ours else "expect")
-    p.card("status", title, p.lede(lede), p.table(title, (t("c_part"), t("c_state"), t("c_notes")), rows, keep=2))
+    p.card("status", title, p.lede(lede), p.table(title, (t("c_part"), t("c_state"), t("c_notes")), rows, (22, 20, 58)))
     firmware_card(p, b, f)
 
     link = "[%s](%s)" % (drv[1]["name"], drv[1]["browser_download_url"])
@@ -464,7 +478,7 @@ def board_page(d, b, f, status, drv, lang, size):
     p.card("others", t("others"), p.kv(related(p, d["boards"], b)))
 
     path = "/windows/%s/" % b["slug"]
-    trail = [(t("home"), "/"), (t("windows"), BASE[lang] + "/windows/"), (b["title"], BASE[lang] + path)]
+    trail = [(t("home"), BASE[lang] + "/"), (t("windows"), BASE[lang] + "/windows/"), (b["title"], BASE[lang] + path)]
     npu = t("desc_npu_try" if b["support"] == "try" else "desc_npu") if has_npu else ""
     kind = {"supported": "desc_ours", "confirmed": "desc_confirmed", "try": "desc_try"}[b["support"]]
     description = t(kind, short=b["title"], chip=chip_label(p, b), gpu=gpu, npu=npu)
@@ -498,9 +512,9 @@ def overview_page(d, all_facts, drv, lang, size):
             rows.append(['<a href="%s/windows/%s/">%s</a>' % (BASE[lang], b["slug"], e(label)), e(b["chip"]), e(p.x(d["support"][b["support"]]["name"]))]
                         + [e(w) for w in words])
         body = p.lede(p.x(chip["overview"]), "Windows 11: " + p.x(chip["windows"]))
-        p.card(name.lower(), name, body, p.table(name, (t("c_board"), t("k_chip"), t("k_support"), t("p_gpu"), t("p_video"), t("p_npu"), t("p_ethernet")), rows))
+        p.card(name.lower(), name, body, p.table(name, (t("c_board"), t("k_chip"), t("k_support"), t("p_gpu"), t("p_video"), t("p_npu"), t("p_ethernet")), rows, (20, 12, 15, 15, 10, 9, 19)))
     path = "/windows/"
-    trail = [(t("home"), "/"), (t("windows"), BASE[lang] + path)]
+    trail = [(t("home"), BASE[lang] + "/"), (t("windows"), BASE[lang] + path)]
     date = max([str(d["updated"]), drv[0]["published_at"][:10]] + [f["rel"]["published_at"][:10] for f in all_facts.values()])
     description = t("all_description", count=count)
     ld = {"@type": "CollectionPage", "name": t("all_h1"), "description": description, "inLanguage": HTML_LANG[lang], "url": SITE + BASE[lang] + path,

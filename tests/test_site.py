@@ -69,8 +69,8 @@ class Pick(unittest.TestCase):
         for pre, status in ((True, "Pre-release"), (False, "Released")):
             for wrong in site.STATUSES:
                 site._cache["o/r"] = [release("1.0", "B-emmc-1.0.img", pre=pre)]
-                row = site.board_row(dict(self.board, name="B", soc="S", status=wrong))
-                self.assertIn('data-label="Status">' + status, row)
+                cells = site.board_row(dict(self.board, name="B", soc="S", status=wrong), win.Page(WINDOWS, "en", site.size))
+                self.assertTrue(cells[2].startswith(status), cells[2])
 
     def test_failed_request(self):
         """GitHub not answering leaves the board without links and does not stop the site."""
@@ -136,7 +136,7 @@ class Site(unittest.TestCase):
         cls.out, cls.src = site.render(GROUPS, BOARDS, WINDOWS, NOW, offline)
         site._cache.clear()
         cls.page = cls.out["index.html"]
-        cls.html = {"/" + n.removesuffix("index.html"): t for n, t in cls.out.items() if n.endswith(".html")}
+        cls.html = {"/" + n.removesuffix("index.html"): t for n, t in cls.out.items() if n.endswith(".html") and n != "404.html"}
         cls.docs = {path: Doc(text) for path, text in cls.html.items()}
 
     def test_released(self):
@@ -148,8 +148,8 @@ class Site(unittest.TestCase):
             self.assertIn(site.e(b["name"]), self.page)
 
     def test_every_page(self):
-        """One page per board and language, one overview per language, the front page; nothing left to fill in."""
-        self.assertEqual(len(self.html), 1 + 2 * (1 + len(WINDOWS["boards"])))
+        """One page per board and language, one overview and one front page per language; nothing left to fill in."""
+        self.assertEqual(len(self.html), 2 * (2 + len(WINDOWS["boards"])))
         self.assertEqual(self.src.warnings, [])
         for path, text in self.html.items():
             self.assertNotIn("{{", text, path + ": a placeholder of scripts/template.html is not filled in")
@@ -167,7 +167,7 @@ class Site(unittest.TestCase):
         for path, text in self.html.items():
             self.assertIn('<link rel="canonical" href="%s">' % (win.SITE + path), text)
             twins = re.findall(r'rel="alternate" hreflang="[^"]+" href="([^"]+)"', text)
-            self.assertEqual(len(twins), 0 if path == "/" else 3)
+            self.assertEqual(len(twins), 3)
             for t in twins:
                 self.assertIn(t.removeprefix(win.SITE), self.html)
             for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', text):
@@ -199,9 +199,60 @@ class Site(unittest.TestCase):
         opened = set(re.findall(r'data-dialog-open="([^"]+)"', self.page))
         self.assertEqual(sorted(opened - set(self.docs["/"].ids)), [])
 
+    def test_both_languages(self):
+        """Every page has its twin in the other language, which links back, and says its own language."""
+        for path, text in self.html.items():
+            zh = path.startswith("/zh/")
+            twin = path[3:] if zh else "/zh" + path
+            self.assertIn(twin, self.html, path + " has no counterpart")
+            self.assertIn('<html lang="%s">' % ("zh-Hans" if zh else "en"), text)
+            self.assertIn('<meta property="og:locale" content="%s">' % ("zh_CN" if zh else "en_US"), text)
+            self.assertIn('<a class="pf-v6-c-button pf-m-link" href="%s" lang="%s" hreflang="%s">' % (twin, "en" if zh else "zh-Hans", "en" if zh else "zh-Hans"), text,
+                          path + ": no language switch to the counterpart")
+            self.assertIn('<link rel="alternate" hreflang="x-default" href="%s">' % (win.SITE + (twin if zh else path)), text)
+            if zh:
+                # no English words of the shell or of the board rows are left
+                visible = re.sub(r"<(script|style)\b.*?</\1>|<[^>]+>", " ", text, flags=re.S)
+                for word in ("Released", "Pre-release", "Not available", "None yet", "Download", "Checksums", "Skip to content", "On this page"):
+                    self.assertNotIn(word, visible, "%s: %r is not translated" % (path, word))
+                self.assertNotRegex(re.sub(r"<a [^>]*hreflang[^>]*>", "", text), r'href="/(windows/|#)', path + ": a link into the English site")
+            else:
+                self.assertNotRegex(text, r'href="/zh/(?!.*hreflang)[^"]*"[^>]*class="pf-v6-c-nav__link', path)
+
+    def test_links_stay_in_the_language(self):
+        """From a Chinese page, the site's own links lead to Chinese pages."""
+        for path, doc in self.docs.items():
+            for link in doc.links:
+                page = link.removeprefix(win.SITE)
+                if path.startswith("/zh/") and page.startswith("/") and "." not in page.rsplit("/", 1)[1]:
+                    self.assertTrue(page.startswith("/zh/") or page == path[3:], "%s: %s" % (path, link))
+
+    def test_not_found_page(self):
+        """404.html has both languages for site.js to choose from, and is not in the sitemap."""
+        text = self.out["404.html"]
+        for lang, (en, zh) in (("en", WINDOWS["t"]["nf_title"]),):
+            self.assertIn(en, text)
+            self.assertIn(zh, text)
+        self.assertEqual(len(re.findall(r"data-notfound=", text)), 2)
+        self.assertIn('content="noindex"', text)
+        self.assertNotIn("404", self.out["sitemap.xml"])
+
+    def test_script_words_from_the_page(self):
+        """site.js has no words of its own: the dialog's buttons carry them."""
+        with open(os.path.join(ROOT, "scripts", "site.js"), encoding="utf-8") as f:
+            self.assertEqual(re.findall(r"""textContent\s*=\s*'[A-Za-z ]+'""", f.read()), [])
+        site._sums["https://example.org/SHA256SUMS.txt"] = ("sums-0", release("1.0"), "abc  file")
+        try:
+            for lang, word in (("en", "Copied"), ("zh", "已复制")):
+                self.assertIn('data-copied="%s"' % word, site.render_dialogs(win.Page(WINDOWS, lang, site.size)))
+        finally:
+            site._sums.clear()
+
     def test_sitemap(self):
         found = re.findall(r"<loc>(.*?)</loc>", self.out["sitemap.xml"])
         self.assertEqual(sorted(found), sorted(win.SITE + p for p in self.html))
+        for loc in re.findall(r"<url>(.*?)</url>", self.out["sitemap.xml"]):
+            self.assertEqual(len(re.findall(r"<xhtml:link ", loc)), 2)
         self.assertIn(win.SITE + "/sitemap.xml", self.out["robots.txt"])
 
     def test_boards_json(self):
@@ -214,6 +265,51 @@ class Site(unittest.TestCase):
             self.assertIn(b.get("windows", slugs[0]), slugs)
 
 
+class Texts(unittest.TestCase):
+    """The texts of both languages: nothing without a translation."""
+
+    def pairs(self):
+        yield from WINDOWS["t"].items()
+        yield from (("storage." + k, v) for k, v in WINDOWS["storage"].items())
+        for b in WINDOWS["boards"]:
+            for n in b.get("notes", []):
+                yield b["slug"] + ".notes", n
+        for k, v in WINDOWS["support"].items():
+            yield "support." + k, v["name"]
+            yield "support." + k + ".means", v["means"]
+        for b in BOARDS:
+            if b.get("notes"):
+                yield b["name"] + ".notes", b["notes"]
+
+    def test_both_filled_in(self):
+        cjk = re.compile("[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]")
+        for key, (en, zh) in self.pairs():
+            self.assertTrue(en.strip() and zh.strip(), key)
+            self.assertEqual(sorted(re.findall(r"\{\w+\}", en)), sorted(re.findall(r"\{\w+\}", zh)), key + ": different {names}")
+            self.assertEqual(re.findall("[\u2013\u2014]", en + zh), [], key + ": no dashes")
+            if key != "other_language":  # the name of the other language
+                self.assertIsNone(cjk.search(en), key + ": Chinese in the English text")
+            # A text that is only names, numbers or one link needs no Chinese; one with English words does.
+            words = re.sub(r"`[^`]*`", "", re.sub(r"\]\([^)]*\)", "]", en))
+            if key not in WINDOWS["same"] and not key.startswith(("support.", "storage.")) and re.search(r"\b[a-z]{2,}\s+[a-z]{2,}\b", words):
+                self.assertTrue(cjk.search(zh), key + ": the Chinese text has no Chinese in it")
+
+    def test_listed_as_same_are_the_same(self):
+        for key in WINDOWS["same"]:
+            self.assertEqual(*WINDOWS["t"][key], key)
+
+    def test_names_of_boards_json_known(self):
+        for b in BOARDS:
+            self.assertIn("g_" + site.slug(b["group"]), WINDOWS["t"], b["group"] + ": no name for the group in texts.toml")
+            for storage in b.get("assets", {}):
+                self.assertIn(storage, WINDOWS["storage"], storage + ": no label in texts.toml [storage]")
+
+    def test_templates_use_known_words(self):
+        with open(os.path.join(ROOT, "scripts", "template.html"), encoding="utf-8") as f:
+            for key in re.findall(r"\{\{t:(\w+)\}\}", f.read()):
+                self.assertIn(key, WINDOWS["t"], key)
+
+
 class Fallback(unittest.TestCase):
     """GitHub does not answer: the pages are there with the fixed release, and a --strict build knows."""
 
@@ -222,7 +318,7 @@ class Fallback(unittest.TestCase):
             raise OSError("no network")
         src = win.Sources(WINDOWS, lambda b: (None, []), nothing)
         pages = win.pages(WINDOWS, src, site.size)
-        self.assertEqual(len(pages), 2 * (1 + len(WINDOWS["boards"])))
+        self.assertEqual(len(pages), 2 * (1 + len(WINDOWS["boards"])))  # the front pages are not made here
         self.assertEqual(src.failed, [win.STATUS_URL])
         for b in WINDOWS["boards"]:
             fb = WINDOWS["firmware"][b["firmware"]]["fallback"]

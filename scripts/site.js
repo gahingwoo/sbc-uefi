@@ -15,6 +15,17 @@
     else fn();
   }
 
+  // 404.html holds both languages; show the one of the address, else of the browser.
+  var lost = document.querySelectorAll('[data-notfound]');
+  if (lost.length) {
+    var zh = /^\/zh(\/|$)/.test(location.pathname) || (!/^\/zh/.test(location.pathname) && /^zh/i.test(navigator.language || ''));
+    Array.prototype.forEach.call(lost, function (el) {
+      var mine = (el.getAttribute('data-notfound') === 'zh') === zh;
+      el.hidden = !mine;
+      if (mine) root.lang = el.lang;
+    });
+  }
+
   // Theme: PatternFly 6 switches to dark with a class on <html>; the inline
   // script in <head> applies the saved choice before first paint.
   var toggle = document.getElementById('theme-toggle');
@@ -81,9 +92,11 @@
     if (copy && navigator.clipboard) {
       var text = openDialog.querySelector('.sums').textContent;
       var label = copy.querySelector('.pf-v6-c-button__text');
+      var was = label.textContent;
       navigator.clipboard.writeText(text).then(function () {
-        label.textContent = 'Copied';
-        window.setTimeout(function () { label.textContent = 'Copy'; }, 1500);
+        // The words come from the page, in its language: data-copied.
+        label.textContent = copy.getAttribute('data-copied') || was;
+        window.setTimeout(function () { label.textContent = was; }, 1500);
       });
     }
   });

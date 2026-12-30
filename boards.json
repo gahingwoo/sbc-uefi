@@ -61,6 +61,10 @@
       "group": "Rockchip",
       "soc": "RK3588",
       "repo": "gahingwoo/edk2-rk3588",
+      "notes": [
+        "Our fork of [edk2-rk3588](https://github.com/edk2-porting/edk2-rk3588) with this board added; the images are in every [release](https://github.com/gahingwoo/edk2-rk3588/releases/latest).",
+        "[edk2-rk3588](https://github.com/edk2-porting/edk2-rk3588) 的分支，加入了这块板子；每个[版本](https://github.com/gahingwoo/edk2-rk3588/releases/latest)里都有映像。"
+      ],
       "status": "released",
       "os": [
         "Linux",

@@ -23,6 +23,14 @@ is the address of its Windows page.
 Preview locally with `python3 scripts/build_site.py`, then
 `python3 -m http.server -d site` and open <http://localhost:8000/>.
 
+## Two languages
+
+Every page is made in English and in Simplified Chinese (`/zh/`). The texts are
+pairs `["English", "Chinese"]`: [texts.toml](texts.toml) for the front page, the
+dialog and the 404 page, and `[t]` in [windows.toml](windows.toml) for the rest.
+A new board needs no text in a second place. `python3 -m unittest discover -s tests`
+fails when a text is missing in one language or a page has no twin.
+
 ## The Windows pages
 
 [/windows/](https://uefi.gahingwoo.com/windows/) and

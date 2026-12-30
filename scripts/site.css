@@ -249,16 +249,30 @@ a.pf-v6-c-nav__link[href^="http"]:not(.pf-v6-c-button)::after { content: none; }
 @media print { a::after { content: none !important; } }
 
 /* ---- board tables ----
-   PatternFly's compact table inside the group's card. The card body pads, so
-   the table's own outer cells line up with the card title. */
-.boards { --pf-v6-c-table--cell--first-last-child--PaddingInline: var(--pf-t--global--spacer--xl); }
+   PatternFly's compact table flush in the card: the card's own padding is
+   --pf-t--global--spacer--xl, so the outer cells take the same, and the rows
+   run edge to edge. The stacked layout below md pads the row instead. */
+.boards {
+  --pf-v6-c-table--cell--first-last-child--PaddingInline: var(--pf-t--global--spacer--xl);
+  --pf-v6-c-table--cell--PaddingInlineStart: var(--pf-t--global--spacer--sm);
+  --pf-v6-c-table--cell--PaddingInlineEnd: var(--pf-t--global--spacer--sm);
+  --pf-v6-c-table__tr--responsive--PaddingInlineStart: var(--pf-t--global--spacer--xl);
+  --pf-v6-c-table__tr--responsive--PaddingInlineEnd: var(--pf-t--global--spacer--xl);
+}
+/* PatternFly draws no line under a table header; a card table wants one. */
+.boards .pf-v6-c-table__thead .pf-v6-c-table__tr { border-block-end: var(--pf-t--global--border--width--divider--default) solid var(--pf-t--global--border--color--default); }
+/* The card's bottom edge closes the last row. */
+.boards .pf-v6-c-table__tbody > .pf-v6-c-table__tr:last-child { border-block-end: 0; }
 .subtle { color: var(--pf-t--global--text--color--subtle); font-size: var(--pf-t--global--font--size--body--sm); }
 .downloads { list-style: none; margin: 0; padding: 0; }
 .downloads li + li { margin-block-start: var(--pf-t--global--spacer--xs); }
 .downloads a { overflow-wrap: anywhere; }
 .downloads .subtle { display: block; }
+/* From md the columns have the widths the generator gives their headings, so
+   they do not depend on which cell has the longest word. */
 @media (min-width: 48rem) {
-  .boards .nowrap, .downloads a { white-space: nowrap; }
+  .boards { table-layout: fixed; min-width: 44rem; }
+  .downloads a { white-space: nowrap; }
 }
 .cards { display: grid; gap: var(--pf-t--global--spacer--md); }
 .pf-v6-c-card { scroll-margin-top: var(--pf-t--global--spacer--md); }
@@ -364,17 +378,7 @@ a.foot-brand:hover .foot-name { color: var(--pf-t--global--text--color--link--ho
 .card-action { margin-block-start: var(--pf-t--global--spacer--md); }
 .pf-v6-c-card__body strong { font-weight: 500; }
 
-/* Chinese has no spaces: without this a narrow column breaks after every character. */
-@media (min-width: 48rem) {
-  :lang(zh) .boards th,
-  :lang(zh) .boards td {
-    word-break: keep-all;
-  }
-  :lang(zh) .boards td:last-child {
-    word-break: normal;
-    min-width: 5.5rem;
-  }
-  :lang(zh) .boards :is(th, td) {
-    padding-inline: 0.6rem;
-  }
-}
+/* Chinese has no spaces: break between words rather than inside them, and
+   inside one only when it does not fit. */
+:lang(zh) .boards :is(th, td) { word-break: keep-all; overflow-wrap: anywhere; }
+:lang(zh) .downloads a { overflow-wrap: anywhere; }
