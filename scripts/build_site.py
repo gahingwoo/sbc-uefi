@@ -208,7 +208,7 @@ def board_row(b, p):
     notes = '<div class="subtle">%s</div>' % p.md(p.x(b["notes"])) if b.get("notes") else ""
     systems = ['<a href="%s/windows/%s/">%s</a>' % (windows_pages.BASE[p.lang], b["windows"], e(o)) if b.get("windows") and o.startswith("Windows") else e(o)
                for o in b.get("os", [])]
-    os_line = '<div class="subtle">%s</div>' % ", ".join(systems) if systems else ""
+    os_line = '<div class="subtle os-line">%s</div>' % ", ".join(systems) if systems else ""
     repo = '<div class="subtle">%s</div>' % p.md(t("from_repo", repo="[%s](%s)" % (b["repo"].split("/")[1], repo_url)))
     return [name + notes, e(b["soc"]), status + os_line, version + repo, downloads]
 

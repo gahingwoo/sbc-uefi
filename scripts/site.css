@@ -382,3 +382,4 @@ a.foot-brand:hover .foot-name { color: var(--pf-t--global--text--color--link--ho
    inside one only when it does not fit. */
 :lang(zh) .boards :is(th, td) { word-break: keep-all; overflow-wrap: anywhere; }
 :lang(zh) .downloads a { overflow-wrap: anywhere; }
+.os-line a { white-space: nowrap; }
