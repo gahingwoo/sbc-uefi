@@ -1,0 +1,83 @@
+# The documentation page (/docs/ and /zh/docs/): one entry for each project,
+# in groups. Texts are ["English", "Chinese"]. `url` is the English document;
+# `zh` is its Chinese twin when there is one:
+#   zh = { url = "...", what = ["the settings guide", "设置说明"] }  only a part is translated
+#   zh = { url = "..." }                                              the whole document is
+# No `zh`: English only. tests/test_site.py checks the structure; the links
+# are looked up with `python3 tests/test_site.py --links`.
+
+[[groups]]
+name = ["Firmware", "固件"]
+
+[[groups.entries]]
+name = ["RK3576 boards", "RK3576 板子"]
+text = ["TaishanPi 3M, CM5-IO and ROCK 4D: installing, settings, Windows, Linux and Armbian.", "TaishanPi 3M、CM5-IO 和 ROCK 4D：安装、设置、Windows、Linux 和 Armbian。"]
+link = "edk2-rk3576/docs"
+url = "https://github.com/gahingwoo/edk2-rk3576/tree/main/docs"
+zh = { url = "https://github.com/gahingwoo/edk2-rk3576/blob/main/docs/index.zh-CN.md" }
+
+[[groups.entries]]
+name = ["RK3588 boards", "RK3588 板子"]
+text = ["Our fork of edk2-rk3588, with the TaishanPi 4M: flashing, settings and the board list.", "edk2-rk3588 的分支，加入了 TaishanPi 4M：刷写、设置和板子列表。"]
+link = "edk2-rk3588"
+url = "https://github.com/gahingwoo/edk2-rk3588"
+zh = { url = "https://github.com/gahingwoo/edk2-rk3588/blob/master/docs/settings-guide.zh-CN.md", what = ["the settings guide", "设置说明"] }
+
+[[groups.entries]]
+name = ["TaishanPi 1M", "TaishanPi 1M"]
+text = ["The board page: installing, Windows, and Armbian through Armbian's own U-Boot.", "这块板子的页面：安装、Windows，以及通过 Armbian 自带的 U-Boot 运行 Armbian。"]
+link = "quartz64_uefi"
+url = "https://github.com/gahingwoo/quartz64_uefi/blob/tspi1m-v2/docs/taishanpi-1m.md"
+
+[[groups.entries]]
+name = ["Shared modules", "共用模块"]
+text = ["The parts that do not depend on the board: the on-screen keyboard, the Simplified Chinese font and touch input.", "和板子无关的部分：屏幕键盘、简体中文字体和触摸输入。"]
+link = "edk2-extras"
+url = "https://github.com/gahingwoo/edk2-extras"
+
+[[groups]]
+name = ["Windows drivers", "Windows 驱动"]
+
+[[groups.entries]]
+name = ["Drivers", "驱动"]
+text = ["Windows 11 on Arm drivers for RK3588, RK3576 and RK3566 boards.", "RK3588、RK3576、RK3566 开发板的 Windows 11 驱动。"]
+link = "woa-rockchip"
+url = "https://github.com/gahingwoo/woa-rockchip"
+zh = { url = "https://github.com/gahingwoo/woa-rockchip/blob/main/README.zh-CN.md" }
+
+[[groups.entries]]
+name = ["Graphics driver", "显卡驱动"]
+text = ["Windows graphics driver for the Mali GPU.", "Mali 显卡的 Windows 显卡驱动。"]
+link = "wddm-mali"
+url = "https://github.com/gahingwoo/wddm-mali"
+zh = { url = "https://github.com/gahingwoo/wddm-mali/blob/main/README.zh-CN.md" }
+
+[[groups.entries]]
+name = ["NPU driver", "NPU 驱动"]
+text = ["Windows driver for the Rockchip NPU, and charsiu, which runs language models on it.", "Rockchip NPU 的 Windows 驱动，以及用它运行语言模型的 charsiu。"]
+link = "woa-rockchip-npu"
+url = "https://github.com/gahingwoo/woa-rockchip-npu"
+zh = { url = "https://github.com/gahingwoo/woa-rockchip-npu/blob/main/README.zh-CN.md" }
+
+[[groups.entries]]
+name = ["Driver updates", "更新驱动"]
+text = ["Updates the Windows drivers on the board.", "在板子上更新 Windows 驱动。"]
+link = "rockchip-tools"
+url = "https://github.com/gahingwoo/rockchip-tools"
+zh = { url = "https://github.com/gahingwoo/rockchip-tools/blob/main/README.zh-CN.md" }
+
+[[groups]]
+name = ["Flashing tools", "刷写工具"]
+
+[[groups.entries]]
+name = ["EDK2 Webflash", "EDK2 Webflash"]
+text = ["How to use it and how it works.", "怎么用，以及它怎么工作。"]
+link = "edk2-webflash"
+url = "https://github.com/gahingwoo/edk2-webflash"
+
+[[groups.entries]]
+name = ["Maskrom Studio", "Maskrom Studio"]
+text = ["Supported boards, status and install.", "支持的板子、状态和安装。"]
+link = "maskrom-studio"
+url = "https://github.com/gahingwoo/maskrom-studio"
+zh = { url = "https://github.com/gahingwoo/maskrom-studio/blob/main/README.zh-CN.md" }

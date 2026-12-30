@@ -17,7 +17,7 @@ PKG="$TMP/package"
   cat "$PKG/patternfly-base.css"
   for c in Page/page Masthead/masthead Button/button Card/card Backdrop/backdrop Content/content \
            DescriptionList/description-list Nav/nav JumpLinks/jump-links Alert/alert Breadcrumb/breadcrumb SkipToContent/skip-to-content \
-           Table/table Table/table-grid Title/title ModalBox/modal-box; do
+           Table/table Table/table-grid Title/title ModalBox/modal-box Menu/menu; do
     cat "$PKG/components/$c.css"
   done
   for l in Grid/grid Bullseye/bullseye; do cat "$PKG/layouts/$l.css"; done

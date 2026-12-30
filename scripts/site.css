@@ -383,3 +383,16 @@ a.foot-brand:hover .foot-name { color: var(--pf-t--global--text--color--link--ho
 :lang(zh) .boards :is(th, td) { word-break: keep-all; overflow-wrap: anywhere; }
 :lang(zh) .downloads a { overflow-wrap: anywhere; }
 .os-line a { white-space: nowrap; }
+
+/* ---- display language: the button and the dialog, as on sbc-mainline.gahingwoo.com ----
+   The dialog fades in like the checksums dialog; only the chosen language
+   shows its tick. Below sm the button is the globe alone. */
+.site-dialog { --pf-v6-c-backdrop--ZIndex: var(--pf-t--global--z-index--2xl, 600); opacity: 0;
+  transition: opacity var(--pf-t--global--motion--duration--fade--default, 0.2s) var(--pf-t--global--motion--timing-function--accelerate, ease-in); }
+.site-dialog.is-open { opacity: 1; transition-timing-function: var(--pf-t--global--motion--timing-function--decelerate, ease-out); }
+.site-dialog .pf-v6-c-modal-box { translate: 0 -0.75rem;
+  transition: translate var(--pf-t--global--motion--duration--fade--default, 0.2s) var(--pf-t--global--motion--timing-function--decelerate, ease-out); }
+.site-dialog.is-open .pf-v6-c-modal-box { translate: 0 0; }
+#lang-dialog .pf-v6-c-menu__item:not(.pf-m-selected) .pf-v6-c-menu__item-select-icon { visibility: hidden; }
+#lang-dialog .pf-v6-c-modal-box__footer { gap: var(--pf-t--global--spacer--sm); }
+@media (max-width: 35.99rem) { .lang-button .pf-v6-c-button__text { display: none; } }

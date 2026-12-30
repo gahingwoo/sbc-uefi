@@ -149,14 +149,15 @@ class Site(unittest.TestCase):
 
     def test_every_page(self):
         """One page per board and language, one overview and one front page per language; nothing left to fill in."""
-        self.assertEqual(len(self.html), 2 * (2 + len(WINDOWS["boards"])))
+        self.assertEqual(len(self.html), 2 * (3 + len(WINDOWS["boards"])))
         self.assertEqual(self.src.warnings, [])
         for path, text in self.html.items():
             self.assertNotIn("{{", text, path + ": a placeholder of scripts/template.html is not filled in")
             self.assertEqual(re.findall(r"\{\w+\}", text), [], path + ": a word in {} is not filled in")
             self.assertEqual(re.findall("[\u2013\u2014]", text), [], path + ": no dashes in texts")
             self.assertEqual(self.docs[path].bad, [], path + ": tags not closed in order")
-            self.assertEqual(len(self.docs[path].headings), 1 + (path == "/") * text.count("pf-v6-c-modal-box__title"), path)
+            # one h1 for the page, one for each dialog (the language dialog, and the checksums on the front page)
+            self.assertEqual(len(self.docs[path].headings), 1 + text.count('class="pf-v6-c-modal-box__title"'), path)
 
     def test_head(self):
         """Titles and descriptions differ, and each page names itself and its twin."""
@@ -207,17 +208,50 @@ class Site(unittest.TestCase):
             self.assertIn(twin, self.html, path + " has no counterpart")
             self.assertIn('<html lang="%s">' % ("zh-Hans" if zh else "en"), text)
             self.assertIn('<meta property="og:locale" content="%s">' % ("zh_CN" if zh else "en_US"), text)
-            self.assertIn('<a class="pf-v6-c-button pf-m-link" href="%s" lang="%s" hreflang="%s">' % (twin, "en" if zh else "zh-Hans", "en" if zh else "zh-Hans"), text,
-                          path + ": no language switch to the counterpart")
+            # The masthead button names the current language and is a link to the twin; the dialog lists both.
+            self.assertIn('id="lang-open" href="%s" aria-haspopup="dialog" aria-label="%s: %s"' % (twin, "显示语言" if zh else "Display language", "简体中文" if zh else "English"), text,
+                          path + ": no language button leading to the counterpart")
+            self.assertRegex(text, r'data-current data-href="%s" lang="%s"' % (path, "zh-Hans" if zh else "en"))
+            self.assertIn('data-href="%s" lang="%s"' % (twin, "en" if zh else "zh-Hans"), text)
+            self.assertEqual(text.count('id="lang-dialog"'), 1)
             self.assertIn('<link rel="alternate" hreflang="x-default" href="%s">' % (win.SITE + (twin if zh else path)), text)
             if zh:
                 # no English words of the shell or of the board rows are left
                 visible = re.sub(r"<(script|style)\b.*?</\1>|<[^>]+>", " ", text, flags=re.S)
                 for word in ("Released", "Pre-release", "Not available", "None yet", "Download", "Checksums", "Skip to content", "On this page"):
                     self.assertNotIn(word, visible, "%s: %r is not translated" % (path, word))
-                self.assertNotRegex(re.sub(r"<a [^>]*hreflang[^>]*>", "", text), r'href="/(windows/|#)', path + ": a link into the English site")
+                self.assertNotRegex(re.sub(r'<a [^>]*id="lang-open"[^>]*>', "", text), r'(?<!-)href="/(windows/|docs/|#)', path + ": a link into the English site")
             else:
                 self.assertNotRegex(text, r'href="/zh/(?!.*hreflang)[^"]*"[^>]*class="pf-v6-c-nav__link', path)
+
+    def test_documentation_page(self):
+        """/docs/ has every project of docs.toml once with the language of its documentation; the old #docs address leads there."""
+        groups = site.load_docs(WINDOWS)
+        names = [x["link"] for g in groups for x in g["entries"]]
+        self.assertEqual(len(names), len(set(names)))
+        for path, lang in (("/docs/", "en"), ("/zh/docs/", "zh")):
+            whole = self.html[path]
+            text = whole.split('class="page-content"')[1].split("<footer")[0]  # the footer links to some of them too
+            for g in groups:
+                for x in g["entries"]:
+                    zh = x.get("zh")
+                    self.assertEqual(text.count('>%s</a>' % x["link"]), 1, path + " " + x["link"])
+                    full = zh and "what" not in zh
+                    main = zh["url"] if lang == "zh" and full else x["url"]
+                    self.assertIn('<a href="%s">%s</a>' % (main, x["link"]), text)
+                    if zh:
+                        self.assertIn(zh["url"], text)
+                    self.assertIn(site.e(x["text"][lang == "zh"]), text)
+            lines = re.findall(r"<br>([^<]*(?:<a [^>]*>[^<]*</a>[^<]*)*)</span>", text)
+            self.assertEqual(len(lines), len(names), path + ": every entry says which language it is in")
+            self.assertIn("仅英文" if lang == "zh" else "English only", text)
+            self.assertNotIn("（英文）", whole)
+            self.assertIn('href="%s/docs/" class="pf-v6-c-nav__link pf-m-current"' % ("/zh" if lang == "zh" else ""), whole)
+        for path in ("/", "/zh/"):
+            self.assertIn("location.hash === '#docs'", self.html[path])
+            self.assertIn("location.replace('%sdocs/')" % path, self.html[path])
+            self.assertIn('id="docs"', self.html[path])
+        self.assertNotIn("#docs", self.html["/windows/"])
 
     def test_links_stay_in_the_language(self):
         """From a Chinese page, the site's own links lead to Chinese pages."""

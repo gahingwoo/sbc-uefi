@@ -18,6 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://uefi.gahingwoo.com"
 LANGS = ("en", "zh")
 HTML_LANG = {"en": "en", "zh": "zh-Hans"}
+LANG_NAME = {"en": "English", "zh": "简体中文"}  # each in its own language
 BASE = {"en": "", "zh": "/zh"}
 STATUS_URL = "https://raw.githubusercontent.com/gahingwoo/woa-rockchip/main/docs/dev/status.toml"
 STATUS_DOCS = "https://github.com/gahingwoo/woa-rockchip/blob/main/docs/"
@@ -36,6 +37,11 @@ def fetch(url):
         return r.read().decode("utf-8")
 
 
+def check_pair(x, where):
+    if not (isinstance(x, list) and len(x) == 2 and all(isinstance(s, str) and s for s in x)):
+        sys.exit("%s: needs [\"English\", \"Chinese\"]" % where)
+
+
 def load(path=os.path.join(ROOT, "windows.toml")):
     """windows.toml, with every reference and every text pair checked."""
     with open(path, "rb") as f:
@@ -44,9 +50,7 @@ def load(path=os.path.join(ROOT, "windows.toml")):
     def bad(msg):
         sys.exit("windows.toml: " + msg)
 
-    def pair(x, where):
-        if not (isinstance(x, list) and len(x) == 2 and all(isinstance(s, str) and s for s in x)):
-            bad("%s: needs [\"English\", \"Chinese\"]" % where)
+    pair = check_pair
 
     # The texts of the front page and the rest, in their own file.
     with open(os.path.join(os.path.dirname(path), "texts.toml"), "rb") as f:
@@ -323,11 +327,11 @@ def breadcrumb_ld(trail):
         {"@type": "ListItem", "position": i + 1, "name": name, "item": SITE + path} for i, (name, path) in enumerate(trail)]}
 
 
-def result(p, path, title, description, trail, h1, action, ld, date):
+def result(p, path, title, description, trail, h1, action, ld, date, current="windows"):
     """What build_site.py needs to write the page and its line in the sitemap."""
     return {"lang": p.lang, "path": BASE[p.lang] + path, "alternates": {l: BASE[l] + path for l in LANGS}, "title": title,
             "description": description, "content": p.content(trail, h1, action), "jump": p.jump,
-            "head": json_ld(breadcrumb_ld(trail), *ld), "date": date, "current": "windows"}
+            "head": json_ld(breadcrumb_ld(trail), *ld), "date": date, "current": current}
 
 
 def chip_label(p, b):

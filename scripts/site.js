@@ -193,3 +193,115 @@
   window.addEventListener('resize', spy, { passive: true });
   spy();
 })();
+
+// Display language: the masthead button is a link to this page in the other
+// language, so it works without script; with script it opens the display
+// language dialog, as on sbc-mainline.gahingwoo.com: choose, then Select.
+(function () {
+  var dlg = document.getElementById('lang-dialog');
+  var open = document.getElementById('lang-open');
+  if (!dlg || !open) return;
+  var items = Array.prototype.slice.call(dlg.querySelectorAll('.pf-v6-c-menu__item'));
+  var chosen = null, opener = null;
+  var siblings = Array.prototype.filter.call(document.body.children, function (el) {
+    return el !== dlg && el.tagName !== 'SCRIPT';
+  });
+  function background(off) {
+    siblings.forEach(function (el) {
+      if ('inert' in HTMLElement.prototype) el.inert = off;
+      if (off) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden');
+    });
+  }
+  function pick(item) {
+    chosen = item;
+    items.forEach(function (b) {
+      var on = b === item;
+      b.classList.toggle('pf-m-selected', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+  function focusable() {
+    return Array.prototype.filter.call(dlg.querySelectorAll('button:not([disabled])'),
+      function (el) { return el.offsetParent !== null; });
+  }
+  function close() {
+    if (!dlg.classList.contains('is-open')) return;
+    dlg.classList.remove('is-open');
+    window.setTimeout(function () { if (!dlg.classList.contains('is-open')) dlg.hidden = true; }, 250);
+    background(false);
+    if (opener && opener.focus) opener.focus();
+  }
+  open.addEventListener('click', function (ev) {
+    ev.preventDefault();
+    opener = open;
+    pick(dlg.querySelector('.pf-v6-c-menu__item[aria-selected="true"]') || items[0]);
+    dlg.hidden = false;
+    void dlg.offsetHeight;
+    dlg.classList.add('is-open');
+    background(true);
+    if (chosen) chosen.focus();
+  });
+  // The other language's page has the same cards: go to the one being read,
+  // and as far into it.
+  function go(href) {
+    var main = document.querySelector('.pf-v6-c-page__main');
+    var top = main && main.scrollHeight > main.clientHeight + 1 ? main.getBoundingClientRect().top : 0;
+    var here = null;
+    Array.prototype.forEach.call(document.querySelectorAll('.pf-v6-c-card[id]'), function (sec) {
+      if (sec.getBoundingClientRect().top - top <= 80) here = sec;
+    });
+    var url = href.split('#')[0];
+    if (here) {
+      try {
+        sessionStorage.setItem('lang-pos', JSON.stringify({ to: href.split('#')[0], id: here.id, off: top - here.getBoundingClientRect().top }));
+      } catch (e) {
+        url += '#' + here.id;
+      }
+    }
+    window.location.href = url;
+  }
+  items.forEach(function (b) {
+    b.addEventListener('click', function () { pick(b); });
+    b.addEventListener('dblclick', function () { go(b.getAttribute('data-href')); });
+  });
+  document.getElementById('lang-select').addEventListener('click', function () {
+    if (!chosen || chosen.hasAttribute('data-current')) { close(); return; }
+    go(chosen.getAttribute('data-href'));
+  });
+  dlg.addEventListener('click', function (e) {
+    if (e.target === dlg || e.target.classList.contains('pf-v6-l-bullseye')) close();
+  });
+  Array.prototype.forEach.call(dlg.querySelectorAll('[data-dialog-close]'), function (b) {
+    b.addEventListener('click', close);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!dlg.classList.contains('is-open')) return;
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      var i = items.indexOf(document.activeElement);
+      if (i >= 0) { e.preventDefault(); var n = items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]; pick(n); n.focus(); }
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    var f = focusable(); if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  });
+})();
+
+// After a language switch: back to the same place on the page.
+(function () {
+  var pos = null;
+  try { pos = JSON.parse(sessionStorage.getItem('lang-pos') || 'null'); sessionStorage.removeItem('lang-pos'); } catch (e) { return; }
+  if (!pos) return;
+  var strip = function (p) { return p.replace(/index\.html$/, ''); };
+  if (strip(pos.to) !== strip(location.pathname)) return;
+  var sec = document.getElementById(pos.id);
+  if (!sec) return;
+  window.requestAnimationFrame(function () {
+    var main = document.querySelector('.pf-v6-c-page__main');
+    var box = main && main.scrollHeight > main.clientHeight + 1 ? main : document.scrollingElement;
+    var top = box === main ? main.getBoundingClientRect().top : 0;
+    box.scrollTop += sec.getBoundingClientRect().top - top + pos.off;
+  });
+})();

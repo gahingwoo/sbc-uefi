@@ -16,6 +16,7 @@ import os
 import re
 import shutil
 import sys
+import tomllib
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -234,6 +235,44 @@ def read(name):
         return f.read()
 
 
+GLOBE = ('<svg class="pf-v6-svg" viewBox="0 0 496 512" fill="currentColor" aria-hidden="true" role="img" width="1em" height="1em"><path d="M336.5 160C322 70.7 287.8 8 248 8s-74 62.7-88.5 152h177zM152 256c0 22.2 1.2 43.5 3.3 64h185.3c2.1-20.5 3.3-41.8 3.3-64s-1.2-43.5-3.3-64H155.3c-2.1 20.5-3.3 41.8-3.3 64zm324.7-96c-28.6-67.9-86.5-120.4-158-141.6 24.4 33.8 41.2 84.7 50 141.6h108zM177.2 18.4C105.8 39.6 47.8 92.1 19.3 160h108c8.7-56.9 25.5-107.8 49.9-141.6zM487.4 192H372.7c2.1 21 3.3 42.5 3.3 64s-1.2 43-3.3 64h114.6c5.5-20.5 8.6-41.8 8.6-64s-3.1-43.5-8.5-64zM120 256c0-21.5 1.2-43 3.3-64H8.6C3.2 212.5 0 233.8 0 256s3.2 43.5 8.6 64h114.6c-2-21-3.2-42.5-3.2-64zm39.5 96c14.5 89.3 48.7 152 88.5 152s74-62.7 88.5-152h-177zm159.3 141.6c71.4-21.2 129.4-73.7 158-141.6h-108c-8.8 56.9-25.6 107.8-50 141.6zM19.3 352c28.6 67.9 86.5 120.4 158 141.6-24.4-33.8-41.2-84.7-50-141.6h-108z"/></svg>')
+TICK = ('<svg class="pf-v6-svg" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true" role="img" width="1em" height="1em"><path d="M173.898 439.404l-166.4-166.4c-9.997-9.997-9.997-26.206 0-36.204l36.203-36.204c9.997-9.998 26.207-9.998 36.204 0L192 312.69 432.095 72.596c9.997-9.997 26.207-9.997 36.204 0l36.203 36.204c9.997 9.997 9.997 26.206 0 36.204l-294.4 294.401c-9.998 9.997-26.207 9.997-36.204-.001z"/></svg>')
+CROSS = ('<svg class="pf-v6-svg" viewBox="0 0 352 512" fill="currentColor" aria-hidden="true" role="img" width="1em" height="1em"><path d="M242.72 256l100.07-100.07c12.28-12.28 12.28-32.19 0-44.48l-22.24-22.24c-12.28-12.28-32.19-12.28-44.48 0L176 189.28 75.93 89.21c-12.28-12.28-32.19-12.28-44.48 0L9.21 111.45c-12.28 12.28-12.28 32.19 0 44.48L109.28 256 9.21 356.07c-12.28 12.28-12.28 32.19 0 44.48l22.24 22.24c12.28 12.28 32.2 12.28 44.48 0L176 322.72l100.07 100.07c12.28 12.28 32.2 12.28 44.48 0l22.24-22.24c12.28-12.28 12.28-32.19 0-44.48L242.72 256z"/></svg>')
+
+
+def language_switch(page, words, i):
+    """The masthead button and the display language dialog, as on sbc-mainline.gahingwoo.com.
+
+    The button is a link to the same page in the other language, so it works
+    without script; site.js turns it into the dialog."""
+    other = windows_pages.LANGS[1 - i]
+    t = lambda key: words[key][i]
+    name = windows_pages.LANG_NAME[windows_pages.LANGS[i]]
+    button = ('      <a class="pf-v6-c-button pf-m-plain lang-button" id="lang-open" href="%s" aria-haspopup="dialog" aria-label="%s: %s">'
+              '<span class="pf-v6-c-button__icon pf-m-start">%s</span><span class="pf-v6-c-button__text">%s</span></a>\n' % (
+                  e(page["alternates"][other]), e(t("lang_title")), e(name), GLOBE, e(name)))
+    items = "".join(
+        '<li class="pf-v6-c-menu__list-item" role="none"><button class="pf-v6-c-menu__item%s" type="button" role="option" aria-selected="%s"%s data-href="%s" lang="%s">'
+        '<span class="pf-v6-c-menu__item-main"><span class="pf-v6-c-menu__item-text">%s</span><span class="pf-v6-c-menu__item-select-icon">%s</span></span></button></li>' % (
+            " pf-m-selected" if code == windows_pages.LANGS[i] else "", "true" if code == windows_pages.LANGS[i] else "false",
+            " data-current" if code == windows_pages.LANGS[i] else "", e(page["alternates"][code]), windows_pages.HTML_LANG[code],
+            e(windows_pages.LANG_NAME[code]), TICK)
+        for code in windows_pages.LANGS)
+    dialog = (
+        '<div class="pf-v6-c-backdrop site-dialog" id="lang-dialog" hidden>\n  <div class="pf-v6-l-bullseye">\n'
+        '  <div class="pf-v6-c-modal-box pf-m-sm" role="dialog" aria-modal="true" aria-labelledby="lang-dialog-title">\n'
+        '    <div class="pf-v6-c-modal-box__close"><button class="pf-v6-c-button pf-m-plain" type="button" data-dialog-close aria-label="%s"><span class="pf-v6-c-button__icon">%s</span></button></div>\n'
+        '    <header class="pf-v6-c-modal-box__header"><h1 class="pf-v6-c-modal-box__title" id="lang-dialog-title"><span class="pf-v6-c-modal-box__title-text">%s</span></h1></header>\n'
+        '    <div class="pf-v6-c-modal-box__body">\n'
+        '      <div class="pf-v6-c-menu pf-m-plain"><div class="pf-v6-c-menu__content"><ul class="pf-v6-c-menu__list" role="listbox" aria-labelledby="lang-dialog-title">%s</ul></div></div>\n'
+        '    </div>\n'
+        '    <footer class="pf-v6-c-modal-box__footer">\n'
+        '      <button class="pf-v6-c-button pf-m-primary" type="button" id="lang-select"><span class="pf-v6-c-button__text">%s</span></button>\n'
+        '      <button class="pf-v6-c-button pf-m-link" type="button" data-dialog-close><span class="pf-v6-c-button__text">%s</span></button>\n'
+        '    </footer>\n  </div>\n  </div>\n</div>' % (e(t("dlg_close")), CROSS, e(t("lang_title")), items, e(t("lang_select")), e(t("lang_cancel"))))
+    return button, dialog
+
+
 def shell(page, words, now):
     """A whole document: the page in the frame of template.html, in its language."""
     lang, path = page["lang"], page["path"]
@@ -242,15 +281,13 @@ def shell(page, words, now):
     head = [] if page.get("noindex") else ['<link rel="canonical" href="%s">' % url]
     if page.get("noindex"):
         head.append('<meta name="robots" content="noindex">')
-    langlink = ""
+    langlink = langdialog = ""
     if page["alternates"]:
         for code in windows_pages.LANGS:
             head.append('<link rel="alternate" hreflang="%s" href="%s">' % (
                 windows_pages.HTML_LANG[code], windows_pages.SITE + page["alternates"][code]))
         head.append('<link rel="alternate" hreflang="x-default" href="%s">' % (windows_pages.SITE + page["alternates"]["en"]))
-        other = windows_pages.LANGS[1 - i]
-        langlink = ('      <a class="pf-v6-c-button pf-m-link" href="%s" lang="%s" hreflang="%s"><span class="pf-v6-c-button__text">%s</span></a>\n' % (
-            page["alternates"][other], windows_pages.HTML_LANG[other], windows_pages.HTML_LANG[other], e(words["other_language"][i])))
+        langlink, langdialog = language_switch(page, words, i)
     for name, value in (("og:type", page.get("type", "website")), ("og:site_name", "SBC UEFI"),
                         ("og:title", page["title"]), ("og:description", page["description"]), ("og:url", url),
                         ("og:locale", ("en_US", "zh_CN")[i])):
@@ -263,9 +300,11 @@ def shell(page, words, now):
     contact = "" if page["current"] != "front" else '<a href="mailto:gahing@gahingwoo.com">gahing@gahingwoo.com</a><br>\n                  '
     out = re.sub(r"\{\{t:(\w+)\}\}", lambda m: e(words[m[1]][i]), read("template.html"))
     for key, value in (("lang", windows_pages.HTML_LANG[lang]), ("title", e(page["title"])), ("description", e(page["description"])),
-                       ("head", "\n".join(h for h in head if h)), ("base", windows_pages.BASE[lang]), ("langlink", langlink), ("contact", contact),
+                       ("head", "\n".join(h for h in head if h)), ("base", windows_pages.BASE[lang]), ("langlink", langlink), ("langdialog", langdialog), ("contact", contact),
+                       ("redirect", page.get("redirect", "")),
                        ("cur:front", current if page["current"] == "front" else '"'),
                        ("cur:windows", current if page["current"] == "windows" else '"'),
+                       ("cur:docs", current if page["current"] == "docs" else '"'),
                        ("jumplinks", "\n".join(jump_link(a, x) for a, x in page["jump"])),
                        ("year", now.strftime("%Y")), ("dialogs", page.get("dialogs", "")), ("content", page["content"])):
         out = out.replace("{{%s}}" % key, value)
@@ -297,12 +336,8 @@ def front_page(p, groups, boards, windows):
     names = t("list").join("[%s](/windows/%s/)" % (b["title"], b["slug"]) for b in tried[:8])
     p.card("windows", t("win_title"), p.lede(t("win_1", count=len(windows["boards"])),
                                             t("win_2", list=names, rest=len(tried) - 8)), short=t("win_jump"))
-    p.card("docs", t("docs_title"), p.kv([
-        (t("d_rk3576"), p.md("[edk2-rk3576/docs](https://github.com/gahingwoo/edk2-rk3576/tree/main/docs)"), p.md(t("d_rk3576_meta"))),
-        (t("d_tspi1m"), p.md("[quartz64_uefi](https://github.com/gahingwoo/quartz64_uefi/blob/tspi1m-v2/docs/taishanpi-1m.md)"), p.md(t("d_tspi1m_meta"))),
-        (t("d_webflash"), p.md("[edk2-webflash](https://github.com/gahingwoo/edk2-webflash)"), p.md(t("d_webflash_meta"))),
-        (t("d_maskrom"), p.md("[maskrom-studio](https://github.com/gahingwoo/maskrom-studio)"), p.md(t("d_maskrom_meta"))),
-    ]))
+    # The documentation has its own page; the section stays for the links that end in #docs.
+    p.card("docs", t("docs_title"), p.lede(t("docs_line")))
     p.card("installing", t("installing_title"), p.kv([
         (t("i_browser"), p.md("[flash.gahingwoo.com](https://flash.gahingwoo.com)"), p.md(t("i_browser_meta"))),
         (t("i_desktop"), p.md("[Maskrom Studio](https://github.com/gahingwoo/maskrom-studio)"), p.md(t("i_desktop_meta"))),
@@ -316,8 +351,50 @@ def front_page(p, groups, boards, windows):
     return {"lang": lang, "path": base + "/", "alternates": {l: windows_pages.BASE[l] + "/" for l in windows_pages.LANGS},
             "title": t("front_title"), "description": t("front_description"),
             "content": head, "jump": p.jump, "current": "front", "dialogs": render_dialogs(p), "date": max(dates),
+            "redirect": "if (location.hash === '#docs') { location.replace('%s/docs/'); return; }\n    " % base,
             "head": windows_pages.json_ld({"@type": "WebSite", "name": "SBC UEFI", "url": windows_pages.SITE + base + "/",
                                            "inLanguage": windows_pages.HTML_LANG[lang], "author": windows_pages.AUTHOR})}
+
+
+def load_docs(d):
+    """docs.toml, checked: every entry has both texts, and the links are the project's own."""
+    with open(os.path.join(ROOT, "docs.toml"), "rb") as f:
+        groups = tomllib.load(f)["groups"]
+    for g in groups:
+        windows_pages.check_pair(g["name"], "docs.toml group")
+        for x in g["entries"]:
+            for key in ("name", "text"):
+                windows_pages.check_pair(x[key], "docs.toml " + x.get("link", "?"))
+            if not x["url"].startswith("https://github.com/") or not x.get("link"):
+                sys.exit("docs.toml: %s needs a GitHub url and a link text" % x.get("link"))
+            if "zh" in x:
+                if not x["zh"]["url"].startswith("https://github.com/") or x["zh"]["url"] == x["url"]:
+                    sys.exit("docs.toml: %s: zh needs the url of the Chinese document" % x["link"])
+                if "what" in x["zh"]:
+                    windows_pages.check_pair(x["zh"]["what"], "docs.toml what")
+    return groups
+
+
+def docs_page(p, groups, windows):
+    """/docs/ and /zh/docs/: one entry for each project, in groups, with the language of its documentation."""
+    t, lang, base = p.t, p.lang, windows_pages.BASE[p.lang]
+    for n, g in enumerate(groups):
+        rows = []
+        for x in g["entries"]:
+            zh = x.get("zh")
+            if not zh:
+                line, url = t("doc_none"), x["url"]
+            elif "what" in zh:
+                line, url = p.md(t("doc_part", what=p.x(zh["what"]), other=zh["url"])), x["url"]
+            elif lang == "zh":
+                line, url = p.md(t("doc_zh", other=x["url"])), zh["url"]
+            else:
+                line, url = p.md(t("doc_zh", other=zh["url"])), x["url"]
+            rows.append((p.x(x["name"]), '<a href="%s">%s</a>' % (e(url), e(x["link"])), e(p.x(x["text"])) + "<br>" + (line if zh else e(line))))
+        p.card("docs-%d" % (n + 1), p.x(g["name"]), p.kv(rows))
+    path = "/docs/"
+    trail = [(t("home"), base + "/"), (t("docs"), base + path)]
+    return windows_pages.result(p, path, t("docs_page_title"), t("docs_page_description"), trail, t("docs_title"), "", [], str(windows["updated"]), "docs")
 
 
 def not_found_page(d, size):
@@ -352,6 +429,8 @@ def render(groups, boards, windows, now, get=windows_pages.fetch):
     """({file below site/: text}, what could not be read)."""
     src = windows_pages.Sources(windows, pick_release, get)
     pages = [front_page(windows_pages.Page(windows, lang, size), groups, boards, windows) for lang in windows_pages.LANGS]
+    groups_of_docs = load_docs(windows)
+    pages += [docs_page(windows_pages.Page(windows, lang, size), groups_of_docs, windows) for lang in windows_pages.LANGS]
     pages += windows_pages.pages(windows, src, size)
     out = {(p["path"] + "index.html").lstrip("/"): shell(p, windows["t"], now) for p in pages}
     out["404.html"] = shell(not_found_page(windows, size), windows["t"], now)
