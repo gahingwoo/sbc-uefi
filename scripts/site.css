@@ -363,3 +363,18 @@ a.foot-brand:hover .foot-name { color: var(--pf-t--global--text--color--link--ho
 .sha { overflow-wrap: anywhere; }
 .card-action { margin-block-start: var(--pf-t--global--spacer--md); }
 .pf-v6-c-card__body strong { font-weight: 500; }
+
+/* Chinese has no spaces: without this a narrow column breaks after every character. */
+@media (min-width: 48rem) {
+  :lang(zh) .boards th,
+  :lang(zh) .boards td {
+    word-break: keep-all;
+  }
+  :lang(zh) .boards td:last-child {
+    word-break: normal;
+    min-width: 5.5rem;
+  }
+  :lang(zh) .boards :is(th, td) {
+    padding-inline: 0.6rem;
+  }
+}
